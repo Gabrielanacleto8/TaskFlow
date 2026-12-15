@@ -1,0 +1,253 @@
+/* Tokens do redesenho da tela de Demandas (tabela do Acompanhamento e modal de detalhes).
+   Cores com valor próprio no tema claro e no escuro (não seguem o remapeamento de tema-escuro.css).
+   Usados pelas classes .ds-* abaixo e pelos componentes resources/views/components/demanda/*.
+
+   Desvio da especificação: ink-subtle claro é #5f6c82 (e não #66738a), porque #66738a fica em
+   4,34:1 sobre bg-subtle e 4,46:1 sobre bg-canvas, abaixo do mínimo de 4,5:1. */
+@theme {
+    /* Superfícies */
+    --color-canvas: #f5f7fa;
+    --color-surface: #ffffff;
+    --color-subtle: #f1f4f8;
+    --color-overlay: rgb(13 22 36 / 0.48);
+
+    /* Bordas */
+    --color-line: #e4e9f0;
+    --color-line-strong: #c9d2de;
+
+    /* Texto */
+    --color-ink: #0f1a2a;
+    --color-ink-muted: #4f5d70;
+    --color-ink-subtle: #5f6c82;
+
+    /* Ação */
+    --color-primary: #17243a;
+    --color-primary-hover: #24375a;
+    --color-on-primary: #ffffff;
+    --color-accent: #2f6fe4;
+    --color-focus-ring: #2f6fe4;
+    --color-danger: #b42318;
+    --color-danger-subtle: #fdeceb;
+
+    /* Status (texto sobre fundo) */
+    --color-todo: #a15c07;
+    --color-todo-subtle: #fdf3e1;
+    --color-doing: #1d5fd1;
+    --color-doing-subtle: #e9f0fd;
+    --color-done: #157a3c;
+    --color-done-subtle: #e6f6ec;
+    /* Fora da especificação (o sistema tem cinco status): "Em revisão" em violeta e "Aguardando" neutro. */
+    --color-review: #6d3fc0;
+    --color-review-subtle: #f1ebfb;
+
+    /* Prioridade */
+    --color-prio-baixa: #4f5d70;
+    --color-prio-media: #1d5fd1;
+    --color-prio-alta: #c2410c;
+
+    /* Tipografia (Inter) */
+    --font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    --text-title-lg: 1.375rem;
+    --text-title-lg--line-height: 1.75rem;
+    --text-title-lg--letter-spacing: -0.01em;
+    --text-title-lg--font-weight: 600;
+    --text-body: 0.875rem;
+    --text-body--line-height: 1.375rem;
+    --text-body--font-weight: 400;
+    --text-body-strong: 0.875rem;
+    --text-body-strong--line-height: 1.25rem;
+    --text-body-strong--font-weight: 500;
+    --text-label: 0.75rem;
+    --text-label--line-height: 1rem;
+    --text-label--font-weight: 500;
+    --text-caption: 0.75rem;
+    --text-caption--line-height: 1rem;
+    --text-caption--font-weight: 400;
+    --text-overline: 0.6875rem;
+    --text-overline--line-height: 1rem;
+    --text-overline--letter-spacing: 0.06em;
+    --text-overline--font-weight: 600;
+    --text-id: 0.75rem;
+    --text-id--line-height: 1rem;
+    --text-id--font-weight: 500;
+    /* Botão de texto ("Definir"): 13px 500. */
+    --text-acao: 0.8125rem;
+    --text-acao--line-height: 1.25rem;
+    --text-acao--font-weight: 500;
+
+    /* Raios */
+    --radius-chip: 6px;
+    --radius-botao: 8px;
+    --radius-card: 12px;
+    --radius-modal: 16px;
+
+    /* Sombras */
+    --shadow-modal: 0 24px 48px -12px rgb(15 26 42 / 0.28), 0 0 0 1px rgb(15 26 42 / 0.04);
+    --shadow-botao: 0 1px 2px rgb(15 26 42 / 0.06);
+}
+
+@layer base {
+    :root {
+        @variant dark {
+            --color-canvas: #0d1219;
+            --color-surface: #151c26;
+            --color-subtle: #1b2430;
+            --color-overlay: rgb(0 0 0 / 0.64);
+            --color-line: #27313f;
+            --color-line-strong: #3a4656;
+            --color-ink: #eef2f7;
+            --color-ink-muted: #a9b4c3;
+            --color-ink-subtle: #8a97a9;
+            --color-primary: #e7edf6;
+            --color-primary-hover: #ffffff;
+            --color-on-primary: #0f1a2a;
+            --color-accent: #6ea0ff;
+            --color-focus-ring: #6ea0ff;
+            --color-danger: #f97066;
+            --color-danger-subtle: #3a1a1a;
+            --color-todo: #f5b546;
+            --color-todo-subtle: #33260f;
+            --color-doing: #7aa7ff;
+            --color-doing-subtle: #16264a;
+            --color-done: #4ade80;
+            --color-done-subtle: #102d1c;
+            --color-review: #b79cff;
+            --color-review-subtle: #261c3d;
+            --color-prio-baixa: #a9b4c3;
+            --color-prio-media: #7aa7ff;
+            --color-prio-alta: #fb923c;
+        }
+    }
+}
+
+@layer components {
+    /* Raiz das áreas redesenhadas: fonte Inter, cor de texto e foco visível em tudo que é interativo. */
+    .ds {
+        @apply font-ui text-ink;
+    }
+
+    .ds :focus-visible {
+        outline: 2px solid var(--color-focus-ring);
+        outline-offset: 2px;
+    }
+
+    /* Botões: 38px de altura, raio 8, ícone 16 + gap 8. */
+    .ds-botao {
+        @apply inline-flex h-9.5 cursor-pointer items-center justify-center gap-2 rounded-botao px-4 text-body-strong whitespace-nowrap
+            transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .ds-botao-primario {
+        @apply bg-primary text-on-primary hover:bg-primary-hover;
+    }
+
+    .ds-botao-secundario {
+        @apply border border-line-strong bg-surface text-ink shadow-botao hover:bg-subtle;
+    }
+
+    .ds-botao-perigo-fantasma {
+        @apply bg-transparent text-danger hover:bg-danger-subtle;
+    }
+
+    .ds-botao-perigo {
+        @apply bg-danger text-surface hover:opacity-90;
+    }
+
+    /* Botão só com ícone, fantasma, 32px. */
+    .ds-botao-icone {
+        @apply inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-botao text-ink-subtle transition-colors
+            hover:bg-subtle hover:text-ink;
+    }
+
+    /* Botão de texto (ex.: "Definir" prazo). */
+    .ds-botao-texto {
+        @apply cursor-pointer rounded-chip text-acao text-accent hover:underline;
+    }
+
+    /* Badge de status: pílula de 24px com ponto de 6px na cor do texto. */
+    .ds-status {
+        @apply inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-label whitespace-nowrap;
+    }
+
+    .ds-status::before {
+        @apply size-1.5 shrink-0 rounded-full bg-current;
+
+        content: '';
+    }
+
+    /* Chip neutro (tipo, módulo). */
+    .ds-chip {
+        @apply inline-flex h-6 max-w-full items-center gap-1.5 rounded-chip px-2 text-label whitespace-nowrap;
+    }
+
+    /* Abas do modal. */
+    .ds-aba {
+        @apply -mb-px inline-flex h-10 cursor-pointer items-center gap-2 border-b-2 border-transparent text-body-strong text-ink-subtle
+            transition-colors hover:text-ink;
+    }
+
+    .ds-aba[aria-selected='true'] {
+        @apply border-primary text-ink;
+    }
+
+    .ds-contador {
+        @apply inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-subtle px-1.5 text-label text-ink-muted tabular-nums;
+    }
+
+    /* Chips da barra de filtros (30px). */
+    .ds-chip-filtro {
+        @apply inline-flex h-7.5 cursor-pointer items-center gap-1.5 rounded-full border border-dashed border-line-strong px-3 text-label
+            text-ink-muted transition-colors hover:border-ink-subtle hover:text-ink;
+    }
+
+    .ds-chip-filtro-ativo {
+        @apply inline-flex h-7.5 max-w-80 items-center rounded-full bg-doing-subtle text-label text-doing;
+    }
+
+    /* Tabela de demandas. */
+    .ds-tabela {
+        @apply w-full min-w-240 border-collapse text-left text-body;
+    }
+
+    .ds-tabela thead th {
+        @apply h-9.5 border-b border-line bg-subtle px-3 text-label whitespace-nowrap text-ink-subtle first:pl-4 last:pr-4;
+    }
+
+    .ds-tabela tbody td {
+        @apply h-14 border-b border-line px-3 align-middle first:pl-4 last:pr-4;
+    }
+
+    .ds-tabela tbody tr[data-abrir-modal] {
+        @apply cursor-pointer transition-colors hover:bg-canvas;
+    }
+
+    /* Linha cuja demanda está aberta no modal. */
+    .ds-tabela tbody tr[data-aberta] {
+        @apply bg-doing-subtle hover:bg-doing-subtle;
+
+        box-shadow: inset 2px 0 0 var(--color-doing);
+    }
+
+    .ds-tabela tbody tr:has(.caixa-selecao:checked) {
+        @apply bg-subtle;
+    }
+
+    /* Título de coluna como botão: o funil só aparece no hover/foco, ou quando há filtro ativo. */
+    .ds-titulo-coluna {
+        @apply inline-flex h-7 cursor-pointer items-center gap-1 rounded-chip text-label text-ink-subtle hover:text-ink;
+    }
+
+    .ds-titulo-coluna[data-filtro-ativo] {
+        @apply text-doing hover:text-doing;
+    }
+
+    .ds-titulo-coluna .ds-funil {
+        @apply opacity-0 transition-opacity;
+    }
+
+    .ds-titulo-coluna:is(:hover, :focus-visible) .ds-funil,
+    .ds-titulo-coluna[data-filtro-ativo] .ds-funil {
+        @apply opacity-100;
+    }
+}

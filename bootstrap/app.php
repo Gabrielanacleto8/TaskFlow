@@ -1,0 +1,77 @@
+<?php
+
+use App\Exceptions\RegraDeNegocioException;
+use App\Http\Middleware\CabecalhosDeSeguranca;
+use App\Http\Middleware\ExigirDoisFatores;
+use App\Http\Middleware\GarantirUsuarioAtivo;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\PostTooLargeException;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->alias([
+            'usuario.ativo' => GarantirUsuarioAtivo::class,
+            'dois.fatores' => ExigirDoisFatores::class,
+        ]);
+
+        // CSP, anti-clickjacking, HSTS e demais cabeçalhos em todas as respostas.
+        $middleware->append(CabecalhosDeSeguranca::class);
+
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn () => route('dashboard'));
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
+        );
+
+        // Regras de negócio violadas: mensagem amigável, sem registro em log (não é falha técnica).
+        $exceptions->dontReport(RegraDeNegocioException::class);
+        $exceptions->render(function (RegraDeNegocioException $excecao, Request $request) {
+            if ($request->expectsJson()) {
+                // Conflito de edição (rascunho desatualizado) responde 409; as demais regras, 422.
+                $codigo = $excecao->getCode() === Response::HTTP_CONFLICT ? Response::HTTP_CONFLICT : Response::HTTP_UNPROCESSABLE_ENTITY;
+
+                return response()->json(['message' => $excecao->getMessage()], $codigo);
+            }
+
+            return back()->with('erro', $excecao->getMessage());
+        });
+
+        // Envio maior que o post_max_size do PHP: o PHP descarta o corpo inteiro da requisição.
+        $exceptions->render(function (PostTooLargeException $excecao, Request $request) {
+            $mensagem = 'O envio é maior que o limite aceito pelo servidor. Envie menos imagens por vez ou imagens menores.';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $mensagem], Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
+            }
+
+            return back()->with('erro', $mensagem);
+        });
+
+        // Violação de integridade (ex.: exclusão concorrente de registro com vínculos).
+        // O erro técnico continua sendo registrado no log; o usuário recebe uma mensagem clara.
+        $exceptions->render(function (QueryException $excecao, Request $request) {
+            if ($excecao->getCode() !== '23000') {
+                return null;
+            }
+
+            $mensagem = 'A operação não pôde ser concluída porque viola a integridade dos dados (registro com vínculos).';
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $mensagem], Response::HTTP_CONFLICT);
+            }
+
+            return back()->with('erro', $mensagem);
+        });
+    })->create();
