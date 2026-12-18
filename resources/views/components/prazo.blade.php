@@ -3,10 +3,10 @@
 
 @if ($demanda->prazo)
     @if ($demanda->estaAtrasada())
-        <span {{ $attributes->class('text-xs font-medium whitespace-nowrap text-red-700 tabular-nums') }} title="Prazo vencido">Venceu {{ $demanda->prazo->format($formato) }}</span>
+        <span {{ $attributes->class('text-xs font-medium whitespace-nowrap text-danger tabular-nums') }} title="Prazo vencido">Venceu {{ $demanda->prazo->format($formato) }}</span>
     @else
-        <span {{ $attributes->class('text-xs whitespace-nowrap text-slate-500 tabular-nums') }}>Prazo {{ $demanda->prazo->format($formato) }}</span>
+        <span {{ $attributes->class('text-xs whitespace-nowrap text-ink-subtle tabular-nums') }}>Prazo {{ $demanda->prazo->format($formato) }}</span>
     @endif
 @else
-    <span {{ $attributes->class('text-xs text-slate-400') }}>Sem prazo</span>
+    <span {{ $attributes->class('text-xs text-ink-subtle') }}>Sem prazo</span>
 @endif

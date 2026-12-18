@@ -6,9 +6,9 @@
 
 <figure {{ $attributes->class('cartao-painel flex min-w-0 flex-col p-4 sm:p-5') }}>
     <figcaption>
-        <h2 class="text-sm font-semibold text-slate-900">{{ $titulo }}</h2>
+        <h2 class="text-sm font-semibold text-ink">{{ $titulo }}</h2>
         @if ($descricao)
-            <p class="mt-0.5 text-xs text-slate-500">{{ $descricao }}</p>
+            <p class="mt-0.5 text-xs text-ink-subtle">{{ $descricao }}</p>
         @endif
     </figcaption>
 
@@ -19,8 +19,8 @@
     <div class="mt-4 flex-1">{{ $slot }}</div>
 
     @isset($tabela)
-        <details class="group/tabela mt-4 border-t border-slate-100 pt-3">
-            <summary class="cursor-pointer text-xs text-slate-600 select-none hover:text-slate-900">
+        <details class="group/tabela mt-4 border-t border-line pt-3">
+            <summary class="cursor-pointer text-xs text-ink-muted select-none hover:text-ink">
                 <span class="group-open/tabela:hidden">Ver em tabela</span>
                 <span class="hidden group-open/tabela:inline">Ocultar tabela</span>
             </summary>

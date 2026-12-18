@@ -28,7 +28,7 @@
 
 <div class="flex gap-2">
     {{-- Eixo Y --}}
-    <div class="relative h-48 w-6 shrink-0 text-right text-[11px] text-slate-500 tabular-nums" aria-hidden="true">
+    <div class="relative h-48 w-6 shrink-0 text-right text-[11px] text-ink-subtle tabular-nums" aria-hidden="true">
         @foreach ($marcasDoEixo as $marca)
             <span class="absolute right-0 -translate-y-1/2" style="top: {{ $posicaoY($marca) }}%">{{ $marca }}</span>
         @endforeach
@@ -39,7 +39,7 @@
              aria-label="Demandas criadas e concluídas por semana nas últimas {{ $quantidade }} semanas. Os valores estão na visão em tabela.">
             {{-- Linhas de grade (finas e discretas); a de zero é a linha de base. --}}
             @foreach ($marcasDoEixo as $marca)
-                <div @class(['absolute inset-x-0 h-px', 'bg-slate-300' => $marca === 0, 'bg-slate-100' => $marca !== 0])
+                <div @class(['absolute inset-x-0 h-px', 'bg-line-strong' => $marca === 0, 'bg-subtle' => $marca !== 0])
                      style="top: {{ $posicaoY($marca) }}%"></div>
             @endforeach
 
@@ -52,7 +52,7 @@
 
             {{-- Ponto final de cada série (semana atual), com anel da cor do fundo. --}}
             @foreach ($series as $serie)
-                <span class="absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full ring-2 ring-white {{ $serie['cor'] }}"
+                <span class="absolute size-2 -translate-x-1/2 translate-y-1/2 rounded-full ring-2 ring-surface {{ $serie['cor'] }}"
                       style="left: {{ $posicaoX($quantidade - 1) }}%; bottom: {{ 100 - $posicaoY($semanas->last()[$serie['chave']]) }}%"
                       aria-hidden="true"></span>
             @endforeach
@@ -64,9 +64,9 @@
                          aria-label="Semana de {{ $semana['inicio']->format('d/m') }}: {{ $semana['criadas'] }} criadas, {{ $semana['concluidas'] }} concluídas"
                          data-dica-titulo="Semana de {{ $semana['inicio']->format('d/m') }}"
                          data-dica-itens='@json(collect($series)->map(fn ($serie) => ['valor' => (string) $semana[$serie['chave']], 'rotulo' => $serie['rotulo'], 'cor' => $serie['cor']])->all())'>
-                        <div class="absolute inset-y-0 left-1/2 w-px bg-slate-400 opacity-0 group-hover/semana:opacity-100 group-focus-visible/semana:opacity-100"></div>
+                        <div class="absolute inset-y-0 left-1/2 w-px bg-line-strong opacity-0 group-hover/semana:opacity-100 group-focus-visible/semana:opacity-100"></div>
                         @foreach ($series as $serie)
-                            <span class="absolute left-1/2 size-2 -translate-x-1/2 translate-y-1/2 rounded-full opacity-0 ring-2 ring-white group-hover/semana:opacity-100 group-focus-visible/semana:opacity-100 {{ $serie['cor'] }}"
+                            <span class="absolute left-1/2 size-2 -translate-x-1/2 translate-y-1/2 rounded-full opacity-0 ring-2 ring-surface group-hover/semana:opacity-100 group-focus-visible/semana:opacity-100 {{ $serie['cor'] }}"
                                   style="bottom: {{ 100 - $posicaoY($semana[$serie['chave']]) }}%"></span>
                         @endforeach
                     </div>
@@ -75,7 +75,7 @@
         </div>
 
         {{-- Eixo X: início de cada semana (no celular, uma sim, outra não). --}}
-        <div class="mt-1.5 flex text-[11px] text-slate-500 tabular-nums" aria-hidden="true">
+        <div class="mt-1.5 flex text-[11px] text-ink-subtle tabular-nums" aria-hidden="true">
             @foreach ($semanas as $semana)
                 <span @class(['flex-1 text-center', 'max-sm:invisible' => ($quantidade - 1 - $loop->index) % 2 === 1])>{{ $semana['inicio']->format('d/m') }}</span>
             @endforeach

@@ -169,7 +169,7 @@ class FiltroDeDemandasTest extends TestCase
         $resposta->assertSee('popovertarget="filtro-coluna-status"', false)
             ->assertSee('popovertarget="filtro-coluna-empresa"', false)
             ->assertSee('Status: A fazer, Em andamento')
-            ->assertSee('Limpar filtros')
+            ->assertSee('class="ds-botao-fantasma">Limpar</a>', false)
             ->assertDontSee('id="filtro-busca"', false);
 
         // Na lista do status, só as opções filtradas vêm marcadas.

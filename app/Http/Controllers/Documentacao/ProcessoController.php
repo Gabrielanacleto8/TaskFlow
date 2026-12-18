@@ -9,12 +9,11 @@ use App\Models\Documento;
 use App\Models\Processo;
 use App\Models\Usuario;
 use App\Services\Documentacao\ProcessoService;
-use Illuminate\Database\Eloquent\Builder;
+use App\Tabelas\TabelaDeProcessos;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProcessoController extends Controller
@@ -25,28 +24,7 @@ class ProcessoController extends Controller
     {
         Gate::authorize('viewAny', Processo::class);
 
-        $filtros = $request->validate([
-            'busca' => ['nullable', 'string', 'max:100'],
-            'status' => ['nullable', Rule::enum(StatusProcesso::class)],
-            'empresa_id' => ['nullable', 'integer'],
-        ]);
-
-        $processos = Processo::query()
-            ->visiveisPara($request->user())
-            ->with(['empresa:id,nome', 'responsavel:id,nome'])
-            ->withCount('etapas')
-            ->when($filtros['busca'] ?? null, fn (Builder $q, $termo) => $q->pesquisar($termo))
-            ->when($filtros['status'] ?? null, fn (Builder $q, $status) => $q->where('status', $status))
-            ->when($filtros['empresa_id'] ?? null, fn (Builder $q, $id) => $q->where('empresa_id', $id))
-            ->orderBy('nome')
-            ->paginate($this->itensPorPagina())
-            ->withQueryString();
-
-        return view('documentacao.processos.index', [
-            'processos' => $processos,
-            'filtros' => $filtros,
-            'empresas' => $request->user()->empresasAcessiveis()->orderBy('empresas.nome')->pluck('empresas.nome', 'empresas.id'),
-        ]);
+        return view('documentacao.processos.index', ['grade' => (new TabelaDeProcessos($request->user()))->definicao($request)]);
     }
 
     public function create(Request $request): View

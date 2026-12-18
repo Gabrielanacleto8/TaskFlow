@@ -3,14 +3,14 @@
     data-url-status="{{ route('demandas.alterar-status', $demanda) }}"
     data-abrir-modal="{{ route('demandas.show', $demanda) }}"
     @class([
-        'group/cartao relative cursor-pointer rounded-lg border bg-white p-3 shadow-xs transition-shadow hover:shadow-md',
-        'border-slate-200' => ! $demanda->estaAtrasada(),
+        'group/cartao relative cursor-pointer rounded-lg border bg-surface p-3 shadow-xs transition-shadow hover:shadow-md',
+        'border-line' => ! $demanda->estaAtrasada(),
         'border-red-300' => $demanda->estaAtrasada(),
     ])>
-    <p class="truncate text-xs text-slate-500">
-        {{ $demanda->empresa->nome }}@if ($demanda->modulo) · <span class="text-slate-700">{{ $demanda->modulo }}</span>@endif
+    <p class="truncate text-xs text-ink-subtle">
+        {{ $demanda->empresa->nome }}@if ($demanda->modulo) · <span class="text-ink-muted">{{ $demanda->modulo }}</span>@endif
     </p>
-    <p @class(['mt-0.5 min-w-0 text-sm font-medium break-words', 'text-slate-500 line-through' => $demanda->status->estaConcluida(), 'text-slate-900' => ! $demanda->status->estaConcluida()])>
+    <p @class(['mt-0.5 min-w-0 text-sm font-medium break-words', 'text-ink-subtle line-through' => $demanda->status->estaConcluida(), 'text-ink' => ! $demanda->status->estaConcluida()])>
         {{ $demanda->titulo }}
     </p>
 
@@ -21,7 +21,7 @@
             <x-prazo :demanda="$demanda" formato="d/m" />
         @endif
         @if ($demanda->imagens_count > 0)
-            <span class="inline-flex items-center gap-0.5 text-xs text-slate-500 tabular-nums" title="Imagens">
+            <span class="inline-flex items-center gap-0.5 text-xs text-ink-subtle tabular-nums" title="Imagens">
                 <x-icone nome="imagem" class="size-3.5" />{{ $demanda->imagens_count }}
                 <span class="sr-only">{{ $demanda->imagens_count === 1 ? 'imagem' : 'imagens' }}</span>
             </span>

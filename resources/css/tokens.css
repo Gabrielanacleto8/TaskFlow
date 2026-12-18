@@ -45,13 +45,18 @@
     --color-prio-media: #1d5fd1;
     --color-prio-alta: #c2410c;
 
-    /* Tipografia (Inter) */
-    --font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    /* Tipografia (IBM Plex Sans) */
+    --font-ui: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-mono-ui: 'IBM Plex Mono', ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
 
     --text-title-lg: 1.375rem;
     --text-title-lg--line-height: 1.75rem;
     --text-title-lg--letter-spacing: -0.01em;
     --text-title-lg--font-weight: 600;
+    /* Título da barra superior: 18px 600. */
+    --text-title-md: 1.125rem;
+    --text-title-md--line-height: 1.5rem;
+    --text-title-md--font-weight: 600;
     --text-body: 0.875rem;
     --text-body--line-height: 1.375rem;
     --text-body--font-weight: 400;
@@ -76,11 +81,21 @@
     --text-acao--line-height: 1.25rem;
     --text-acao--font-weight: 500;
 
+    /* Menu lateral cinza-grafite (igual nos dois temas, só um pouco mais fundo no escuro) */
+    --color-nav: #3a3f48;
+    --color-nav-hover: #454b55;
+    --color-nav-active: #50565f;
+    --color-nav-line: #4a5059;
+    --color-nav-ink: #e1e4e9;
+    --color-nav-ink-subtle: #b3b8c1;
+    --color-nav-ink-active: #ffffff;
+    --color-nav-icon-active: #5cc8e6;
+
     /* Raios */
     --radius-chip: 6px;
     --radius-botao: 8px;
     --radius-card: 12px;
-    --radius-modal: 16px;
+    --radius-modal: 8px;
 
     /* Sombras */
     --shadow-modal: 0 24px 48px -12px rgb(15 26 42 / 0.28), 0 0 0 1px rgb(15 26 42 / 0.04);
@@ -117,6 +132,10 @@
             --color-prio-baixa: #a9b4c3;
             --color-prio-media: #7aa7ff;
             --color-prio-alta: #fb923c;
+            --color-nav: #2a2e35;
+            --color-nav-hover: #353a42;
+            --color-nav-active: #40464f;
+            --color-nav-line: #3a3f47;
         }
     }
 }
@@ -165,15 +184,14 @@
         @apply cursor-pointer rounded-chip text-acao text-accent hover:underline;
     }
 
-    /* Badge de status: pílula de 24px com ponto de 6px na cor do texto. */
+    /* Badge de status: compacto (20px), raio 6, borda e ícone na cor do texto + rótulo. */
     .ds-status {
-        @apply inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-label whitespace-nowrap;
+        @apply inline-flex h-5 items-center gap-1 rounded-chip border border-current/25 px-1.5 text-label whitespace-nowrap;
     }
 
-    .ds-status::before {
-        @apply size-1.5 shrink-0 rounded-full bg-current;
-
-        content: '';
+    /* Botão que envolve o badge de status para permitir alteração inline na tabela. */
+    .ds-status-selecionavel {
+        @apply inline-flex cursor-pointer items-center gap-1 rounded transition-opacity hover:opacity-75;
     }
 
     /* Chip neutro (tipo, módulo). */
@@ -205,17 +223,25 @@
         @apply inline-flex h-7.5 max-w-80 items-center rounded-full bg-doing-subtle text-label text-doing;
     }
 
-    /* Tabela de demandas. */
+    /* Tabela densa (grade de dados): linhas de 32px, cabeçalho fixo com separadores entre colunas. */
     .ds-tabela {
-        @apply w-full min-w-240 border-collapse text-left text-body;
+        @apply w-full min-w-300 border-separate border-spacing-0 text-left text-body;
     }
 
     .ds-tabela thead th {
-        @apply h-9.5 border-b border-line bg-subtle px-3 text-label whitespace-nowrap text-ink-subtle first:pl-4 last:pr-4;
+        @apply sticky top-0 z-10 h-8 border-b border-line bg-subtle px-2 text-label whitespace-nowrap text-ink-subtle first:pl-3 last:pr-3;
+    }
+
+    /* Separador vertical entre os títulos das colunas. */
+    .ds-tabela thead th + th {
+        background-image: linear-gradient(var(--color-line-strong), var(--color-line-strong));
+        background-repeat: no-repeat;
+        background-size: 1px 1rem;
+        background-position: left center;
     }
 
     .ds-tabela tbody td {
-        @apply h-14 border-b border-line px-3 align-middle first:pl-4 last:pr-4;
+        @apply h-8 border-b border-line px-2 align-middle whitespace-nowrap first:pl-3 last:pr-3;
     }
 
     .ds-tabela tbody tr[data-abrir-modal] {
@@ -231,6 +257,192 @@
 
     .ds-tabela tbody tr:has(.caixa-selecao:checked) {
         @apply bg-subtle;
+    }
+
+    /* No modo de seleção, o menu "⋯" das linhas some (o clique na linha seleciona). */
+    [data-modo-selecao] .ds-tabela .coluna-de-acoes > * {
+        visibility: hidden;
+    }
+
+    /* Botões de filtro da barra (com seta) e o botão "+ Filtro". */
+    .ds-botao-filtro {
+        @apply inline-flex h-8 max-w-72 cursor-pointer items-center gap-1.5 rounded-botao border border-line-strong bg-surface px-2.5 text-body-strong
+            text-ink shadow-botao transition-colors hover:bg-subtle;
+    }
+
+    .ds-botao-filtro[data-filtro-ativo] {
+        @apply border-doing/40 bg-doing-subtle text-doing hover:bg-doing-subtle;
+    }
+
+    .ds-botao-fantasma {
+        @apply inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-botao px-2.5 text-body-strong text-ink-muted transition-colors
+            hover:bg-subtle hover:text-ink;
+    }
+
+    /* Menu suspenso (popover), posicionado por menus.js junto do botão que o abriu. */
+    .ds-menu {
+        @apply fixed m-0 min-w-48 rounded-card border border-line bg-surface p-1 text-body text-ink shadow-modal;
+
+        inset: auto;
+    }
+
+    .ds-item-menu {
+        @apply flex h-8 w-full cursor-pointer items-center gap-2 rounded-chip px-2 text-left whitespace-nowrap text-ink hover:bg-subtle;
+    }
+
+    .ds-item-menu-perigo {
+        @apply text-danger hover:bg-danger-subtle;
+    }
+
+    /* Menu lateral escuro */
+    .nav-link {
+        @apply flex h-10 w-full items-center gap-3 rounded-botao px-3 text-body-strong text-nav-ink transition-colors
+            hover:bg-nav-hover hover:text-nav-ink-active lg:recolhido:justify-center lg:recolhido:px-0;
+    }
+
+    .nav-link svg {
+        @apply size-4.5 shrink-0;
+    }
+
+    .nav-link[aria-current='page'] {
+        @apply bg-nav-active text-nav-ink-active;
+    }
+
+    .nav-link[aria-current='page'] svg {
+        @apply text-nav-icon-active;
+    }
+
+    .nav-grupo {
+        @apply px-3 pt-5 pb-1.5 text-overline text-nav-ink-subtle uppercase lg:recolhido:mx-2 lg:recolhido:mt-3 lg:recolhido:mb-2
+            lg:recolhido:border-t lg:recolhido:border-nav-line lg:recolhido:p-0;
+    }
+
+    /* Busca de telas e ações da barra superior */
+    .busca-global-opcao {
+        @apply flex h-9 w-full cursor-pointer items-center gap-2.5 rounded-chip px-2.5 text-left text-body text-ink;
+    }
+
+    .busca-global-opcao[aria-selected='true'] {
+        @apply bg-subtle;
+    }
+
+    /* Tabela de dados (componente React em resources/js/grade). Colunas com largura fixa (redimensionáveis),
+       colunas fixadas à esquerda (sticky) e cabeçalho fixo dentro da área rolável. */
+    .grade-tabela {
+        @apply border-separate border-spacing-0 text-left text-body;
+
+        table-layout: fixed;
+    }
+
+    .grade-tabela thead th {
+        @apply sticky top-0 z-20 h-8 border-b border-line bg-subtle p-0 text-label whitespace-nowrap text-ink-subtle;
+    }
+
+    .grade-tabela thead th + th {
+        background-image: linear-gradient(var(--color-line-strong), var(--color-line-strong));
+        background-repeat: no-repeat;
+        background-size: 1px 1rem;
+        background-position: left center;
+    }
+
+    .grade-tabela tbody td {
+        @apply h-8 overflow-hidden border-b border-line bg-surface px-2 align-middle whitespace-nowrap text-ellipsis;
+    }
+
+    .grade-tabela tbody tr {
+        @apply outline-none;
+    }
+
+    .grade-tabela tbody tr[data-clicavel] {
+        @apply cursor-pointer;
+    }
+
+    .grade-tabela tbody tr:hover td {
+        @apply bg-canvas;
+    }
+
+    .grade-tabela tbody tr[aria-selected='true'] td {
+        @apply bg-subtle;
+    }
+
+    .grade-tabela tbody tr[data-aberta] td {
+        @apply bg-doing-subtle;
+    }
+
+    .grade-tabela tbody tr[data-aberta] td:first-child {
+        box-shadow: inset 2px 0 0 var(--color-doing);
+    }
+
+    .grade-tabela tbody tr:focus-visible td {
+        box-shadow: inset 0 2px 0 var(--color-focus-ring), inset 0 -2px 0 var(--color-focus-ring);
+    }
+
+    .grade-tabela .grade-fixa {
+        @apply sticky z-10;
+    }
+
+    .grade-tabela thead th.grade-fixa {
+        @apply z-30;
+    }
+
+    /* Borda que separa as colunas fixadas das que rolam. */
+    .grade-tabela .grade-ultima-fixa {
+        box-shadow: inset -1px 0 0 var(--color-line-strong);
+    }
+
+    /* Alça de redimensionar a coluna (arrastar ou setas do teclado). */
+    .grade-alca {
+        @apply absolute top-0 -right-1 z-10 h-full w-2 cursor-col-resize touch-none;
+    }
+
+    .grade-alca::after {
+        @apply absolute inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-transparent transition-colors content-[''];
+    }
+
+    .grade-alca:hover::after,
+    .grade-alca:focus-visible::after,
+    .grade-alca[data-arrastando]::after {
+        @apply bg-accent;
+    }
+
+    /* Conteúdo flutuante (Radix): menus e painéis. */
+    .grade-flutuante {
+        @apply z-50 min-w-44 rounded-card border border-line bg-surface p-1 text-body text-ink shadow-modal;
+    }
+
+    .grade-flutuante [data-highlighted] {
+        @apply bg-subtle outline-none;
+    }
+
+    .grade-flutuante [role='menuitem'][data-disabled] {
+        @apply cursor-not-allowed opacity-50;
+    }
+
+    /* Campo de seleção compacto (ex.: "Por página"). */
+    .ds-select {
+        @apply h-8 cursor-pointer appearance-none rounded-botao border border-line-strong bg-surface bg-no-repeat pr-7 pl-2.5 text-body text-ink;
+
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2366738a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5M7 9l5-5 5 5'/%3E%3C/svg%3E");
+        background-position: right 0.4rem center;
+        background-size: 0.9rem;
+    }
+
+    /* Botões da paginação (28px); a página atual em azul suave. */
+    .ds-pagina {
+        @apply inline-flex size-7 items-center justify-center rounded-botao text-label text-ink-muted tabular-nums hover:bg-subtle hover:text-ink;
+    }
+
+    .ds-pagina[aria-current='page'] {
+        @apply bg-doing-subtle text-doing hover:bg-doing-subtle;
+    }
+
+    .ds-pagina[aria-disabled='true'] {
+        @apply pointer-events-none opacity-40;
+    }
+
+    /* Atalho de teclado exibido no campo de busca ("/"). */
+    .ds-tecla {
+        @apply inline-flex h-5 min-w-5 items-center justify-center rounded-chip border border-line-strong px-1 font-mono text-caption text-ink-subtle;
     }
 
     /* Título de coluna como botão: o funil só aparece no hover/foco, ou quando há filtro ativo. */

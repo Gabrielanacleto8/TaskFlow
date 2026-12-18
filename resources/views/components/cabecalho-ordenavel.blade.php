@@ -9,7 +9,7 @@
 
 <th {{ $attributes }} @if ($estaOrdenada) aria-sort="{{ $ordenacao['direcao'] === 'asc' ? 'ascending' : 'descending' }}" @endif>
     <a href="{{ request()->url() }}?{{ http_build_query($parametros) }}"
-       @class(['inline-flex items-center gap-1 hover:text-slate-900', 'text-slate-900' => $estaOrdenada])>
+       @class(['inline-flex items-center gap-1 hover:text-ink', 'text-ink' => $estaOrdenada])>
         {{ $rotulo }}
         @if ($estaOrdenada)
             <span aria-hidden="true">{{ $ordenacao['direcao'] === 'asc' ? '↑' : '↓' }}</span>

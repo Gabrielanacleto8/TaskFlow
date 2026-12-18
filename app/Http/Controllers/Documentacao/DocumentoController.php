@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Documentacao;
 
-use App\Enums\StatusDocumento;
 use App\Enums\VisibilidadeDocumento;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Documentacao\DocumentoRequest;
@@ -14,11 +13,13 @@ use App\Models\ModeloDocumento;
 use App\Models\Usuario;
 use App\Services\Documentacao\DocumentoService;
 use App\Services\Documentacao\SanitizadorDeConteudo;
+use App\Tabelas\TabelaDeDocumentos;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 /**
@@ -35,38 +36,9 @@ class DocumentoController extends Controller
     {
         Gate::authorize('viewAny', Documento::class);
 
-        $usuario = $request->user();
-        $area = $request->area();
-        $filtros = $request->filtros();
-        $ordenacao = $request->ordenacao();
-
-        $consulta = Documento::query()
-            ->visiveisPara($usuario)
-            ->filtrar($filtros)
-            ->with(self::RELACIONAMENTOS_DA_LISTAGEM)
-            ->withExists(['favoritadoPor as favorito' => fn (Builder $q) => $q->where('usuarios.id', $usuario->id)]);
-
-        match ($area) {
-            'favoritos' => $consulta->whereHas('favoritadoPor', fn (Builder $q) => $q->where('usuarios.id', $usuario->id)),
-            'meus' => $consulta->where(fn (Builder $q) => $q->where('autor_id', $usuario->id)->orWhere('responsavel_id', $usuario->id)),
-            'arquivados' => $consulta->where('status', StatusDocumento::Arquivado->value),
-            null => null,
-            default => $consulta->daArea($area),
-        };
-
-        // Arquivados ficam fora das listas, exceto na própria aba ou quando filtrados de propósito.
-        if ($area !== 'arquivados' && ! in_array(StatusDocumento::Arquivado->value, $filtros['status'] ?? [], true)) {
-            $consulta->where('status', '!=', StatusDocumento::Arquivado->value);
-        }
-
-        $this->aplicarOrdenacao($consulta, $ordenacao['coluna'], $ordenacao['direcao']);
-
         return view('documentacao.documentos.index', [
-            'documentos' => $consulta->paginate($this->itensPorPagina())->withQueryString(),
-            'filtros' => $filtros,
-            'ordenacao' => $ordenacao,
-            'area' => $area,
-            ...$this->opcoesDeFiltro($usuario),
+            'area' => $request->area(),
+            'grade' => (new TabelaDeDocumentos($request->user()))->definicao($request),
         ]);
     }
 
@@ -81,7 +53,7 @@ class DocumentoController extends Controller
             'responsavel_id' => $request->user()->id,
             'tipo' => $request->query('tipo'),
             'titulo' => $demanda ? 'Documentação: '.$demanda->titulo : null,
-            'resumo' => $demanda ? \Illuminate\Support\Str::limit((string) $demanda->descricao, 480) : null,
+            'resumo' => $demanda ? Str::limit((string) $demanda->descricao, 480) : null,
             'empresa_id' => $demanda?->empresa_id,
             'modulo' => $demanda?->modulo,
         ]);
@@ -205,28 +177,5 @@ class DocumentoController extends Controller
                 ->orderBy('nome')->get(['id', 'nome']),
             'sistemasSugeridos' => Documento::query()->visiveisPara($usuario)->whereNotNull('sistema')->distinct()->orderBy('sistema')->limit(100)->pluck('sistema'),
         ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function opcoesDeFiltro(Usuario $usuario): array
-    {
-        return [
-            'categoriasParaFiltro' => CategoriaDocumento::query()->orderBy('nome')->pluck('nome', 'id')->all(),
-            'responsaveisParaFiltro' => Usuario::query()->orderBy('nome')->pluck('nome', 'id')->all(),
-            'empresasParaFiltro' => $usuario->empresasAcessiveis()->orderBy('empresas.nome')->pluck('empresas.nome', 'empresas.id')->all(),
-        ];
-    }
-
-    private function aplicarOrdenacao(Builder $consulta, string $coluna, string $direcao): void
-    {
-        match ($coluna) {
-            'categoria' => $consulta->orderBy(CategoriaDocumento::select('nome')->whereColumn('categorias_documentos.id', 'documentos.categoria_id'), $direcao),
-            'responsavel' => $consulta->orderBy(Usuario::select('nome')->whereColumn('usuarios.id', 'documentos.responsavel_id'), $direcao),
-            default => $consulta->orderBy('documentos.'.$coluna, $direcao),
-        };
-
-        $consulta->orderByDesc('documentos.id');
     }
 }

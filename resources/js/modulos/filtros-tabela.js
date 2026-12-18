@@ -16,7 +16,11 @@ function botaoQueAbre(painel) {
         return ultimo;
     }
 
-    return document.querySelector(`[popovertarget="${CSS.escape(painel.id)}"]:not([popovertargetaction="hide"])`);
+    // Aberto por um item de menu (já fechado): usa outro botão visível do mesmo painel ou a âncora da barra de filtros.
+    const visiveis = [...document.querySelectorAll(`[popovertarget="${CSS.escape(painel.id)}"]:not([popovertargetaction="hide"])`)]
+        .filter((botao) => botao.getClientRects().length > 0 && !botao.closest('[popover]'));
+
+    return visiveis[0] ?? document.querySelector('[data-ancora-filtros]');
 }
 
 function posicionarPainel(painel) {

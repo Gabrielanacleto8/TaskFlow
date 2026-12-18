@@ -15,6 +15,12 @@ class HistoricoTest extends TestCase
      */
     private function titulos(string $rota, array $filtros = []): array
     {
+        // O Histórico é uma tabela de dados: as linhas vêm do endpoint JSON da tabela.
+        if ($rota === 'demandas.historico') {
+            return collect($this->getJson(route('tabelas.dados', ['tabela' => 'historico', ...$filtros]))->assertOk()->json('linhas'))
+                ->pluck('celulas.titulo.texto')->all();
+        }
+
         return collect($this->get(route($rota, $filtros))->assertOk()->viewData('demandas')->items())->pluck('titulo')->all();
     }
 
@@ -50,7 +56,7 @@ class HistoricoTest extends TestCase
         Demanda::factory()->concluida()->create(['titulo' => 'Recente'])->forceFill(['concluida_em' => now()->subDay()])->save();
 
         $this->assertSame(['Recente', 'Antiga'], $this->titulos('demandas.historico'));
-        $this->assertSame(['Recente'], $this->titulos('demandas.historico', ['concluida_de' => now()->subWeek()->toDateString()]));
+        $this->assertSame(['Recente'], $this->titulos('demandas.historico', ['f' => ['concluida_em' => ['de' => now()->subWeek()->toDateString()]]]));
         $this->assertSame(['Antiga'], $this->titulos('demandas.historico', ['busca' => 'Antiga']));
     }
 
@@ -59,11 +65,10 @@ class HistoricoTest extends TestCase
         $this->autenticarComoUsuario();
         Demanda::factory()->concluida()->create(['modulo' => 'Fiscal']);
 
-        $this->get(route('demandas.historico'))->assertOk()
-            ->assertSee('Histórico')
-            ->assertSee('popovertarget="filtro-coluna-concluida_em"', false)
-            ->assertSee('name="concluida_de"', false)
-            ->assertDontSee('role="checkbox"', false);
+        $definicao = $this->definicaoDaGrade($this->get(route('demandas.historico'))->assertOk()->assertSee('Histórico')->getContent());
+        $concluidaEm = collect($definicao['colunas'])->firstWhere('id', 'concluida_em');
+        $this->assertSame('data', $concluidaEm['tipo']);
+        $this->assertTrue($concluidaEm['filtravel']);
 
         $this->get(route('dashboard'))->assertOk()->assertSee(route('demandas.historico'), false);
     }
@@ -99,7 +104,7 @@ class HistoricoTest extends TestCase
             ->assertSee('data-coluna="responsavel"', false);
 
         $this->get(route('demandas.historico'))->assertOk()
-            ->assertSee('data-seletor-colunas="historico"', false)
+            ->assertSee('data-grade-de-dados', false)
             ->assertDontSee('data-alternar-modo-selecao', false);
     }
 
@@ -127,5 +132,15 @@ class HistoricoTest extends TestCase
         $this->patchJson(route('demandas.finalizar-em-lote'), ['ids' => []])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('ids');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function definicaoDaGrade(string $html): array
+    {
+        preg_match('#<script type="application/json" data-definicao-da-grade>(.*?)</script>#s', $html, $partes);
+
+        return json_decode($partes[1], true, flags: JSON_THROW_ON_ERROR);
     }
 }

@@ -23,7 +23,7 @@
     <div class="flex flex-wrap items-center gap-2">
         <label for="busca-documentos" class="sr-only">Pesquisar</label>
         <div class="relative w-full sm:max-w-md">
-            <x-icone nome="pesquisar" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+            <x-icone nome="pesquisar" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" />
             <input id="busca-documentos" type="search" name="busca" value="{{ $filtros['busca'] ?? '' }}" maxlength="100"
                    placeholder="Título, conteúdo, tag, sistema..." class="campo-formulario pl-9">
         </div>
@@ -31,10 +31,10 @@
         <button type="button" class="botao botao-secundario" data-alternar-painel-filtros aria-controls="painel-filtros-documentos"
                 aria-expanded="{{ $quantidadeDeFiltros > 0 ? 'true' : 'false' }}">
             <x-icone nome="filtro" class="size-4" /> Filtros
-            @if ($quantidadeDeFiltros > 0)<span class="selo bg-slate-900 text-white">{{ $quantidadeDeFiltros }}</span>@endif
+            @if ($quantidadeDeFiltros > 0)<span class="selo bg-primary text-on-primary">{{ $quantidadeDeFiltros }}</span>@endif
         </button>
         @if ($filtros !== [])
-            <a href="{{ $acao.($camposPreservados ? '?'.http_build_query($camposPreservados) : '') }}" class="text-sm text-slate-600 hover:underline">Limpar filtros</a>
+            <a href="{{ $acao.($camposPreservados ? '?'.http_build_query($camposPreservados) : '') }}" class="text-sm text-ink-muted hover:underline">Limpar filtros</a>
         @endif
     </div>
 
@@ -42,14 +42,14 @@
         @foreach ($grupos as $chave => [$rotulo, $opcoes])
             <fieldset>
                 <legend class="rotulo-formulario">{{ $rotulo }}</legend>
-                <div class="max-h-40 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2">
+                <div class="max-h-40 space-y-1 overflow-y-auto rounded-lg border border-line p-2">
                     @forelse ($opcoes as $valor => $nome)
                         <label class="flex items-center gap-2 text-sm">
                             <input type="checkbox" name="{{ $chave }}[]" value="{{ $valor }}" class="caixa-selecao" @checked($selecionado($chave, $valor))>
                             <span class="truncate">{{ $nome }}</span>
                         </label>
                     @empty
-                        <p class="text-xs text-slate-500">Nenhuma opção.</p>
+                        <p class="text-xs text-ink-subtle">Nenhuma opção.</p>
                     @endforelse
                 </div>
             </fieldset>
@@ -64,7 +64,7 @@
             </div>
             @if (! empty($filtros['tag']))
                 <input type="hidden" name="tag" value="{{ $filtros['tag'] }}">
-                <p class="mt-2 text-xs text-slate-600">Tag: <strong>{{ $filtros['tag'] }}</strong></p>
+                <p class="mt-2 text-xs text-ink-muted">Tag: <strong>{{ $filtros['tag'] }}</strong></p>
             @endif
         </fieldset>
         <div class="flex items-end justify-end sm:col-span-2 lg:col-span-3">

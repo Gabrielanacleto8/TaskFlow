@@ -13,13 +13,13 @@
 @endphp
 
 @if ($total === 0)
-    <p class="py-6 text-center text-sm text-slate-500">Nenhuma demanda com estes filtros.</p>
+    <p class="py-6 text-center text-sm text-ink-subtle">Nenhuma demanda com estes filtros.</p>
 @else
     <div class="flex h-7 gap-0.5" role="img" aria-label="Distribuição por status. {{ $descricaoAcessivel }}">
         @foreach (App\Enums\StatusDemanda::cases() as $status)
             @php $quantidade = $totaisPorStatus[$status->value]; @endphp
             @if ($quantidade > 0)
-                <div class="flex min-w-0 items-center rounded px-2 text-xs font-medium transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 {{ $status->corDoMarcador() }} {{ $status->corDoTextoSobreACor() }}"
+                <div class="flex min-w-0 items-center rounded px-2 text-xs font-medium transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent {{ $status->corDoMarcador() }} {{ $status->corDoTextoSobreACor() }}"
                      style="flex: {{ $quantidade }} 1 0%" tabindex="0"
                      data-dica-titulo="{{ $status->rotulo() }}"
                      data-dica-itens='@json([['valor' => $quantidade.' '.($quantidade === 1 ? 'demanda' : 'demandas'), 'rotulo' => $porcentagem($quantidade).'% do total', 'cor' => $status->corDoMarcador()]])'>

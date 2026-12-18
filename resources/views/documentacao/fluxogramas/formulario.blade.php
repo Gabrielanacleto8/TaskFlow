@@ -39,7 +39,7 @@
                 <x-erro-campo campo="documento_id" />
             </div>
         </div>
-        <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
+        <div class="flex justify-end gap-2 border-t border-line pt-4">
             <button type="button" class="botao botao-secundario" data-fechar-modal>Cancelar</button>
             <button type="submit" class="botao botao-primario">{{ $fluxograma->exists ? 'Salvar' : 'Criar e abrir o construtor' }}</button>
         </div>

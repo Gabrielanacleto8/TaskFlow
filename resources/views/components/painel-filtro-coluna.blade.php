@@ -51,16 +51,17 @@
                 <input type="hidden" name="{{ $campo['nome'] }}" value="{{ $campo['valor'] }}">
             @endforeach
 
-            <p class="mb-1 text-xs font-medium text-slate-500">{{ $rotulo }}</p>
+            <p class="mb-1 text-label font-medium text-ink-subtle">{{ $rotulo }}</p>
 
-            <div class="-mx-1 mb-2 border-b border-slate-200 pb-2">
+            <div class="-mx-1 mb-2 border-b border-line pb-2">
                 @foreach (['asc' => 'Classificar em ordem crescente', 'desc' => 'Classificar em ordem decrescente'] as $direcao => $texto)
                     <a href="{{ $urlDeOrdenacao($direcao) }}"
                        @class([
-                           'flex items-center gap-2 rounded-md px-1 py-1.5 hover:bg-slate-100',
-                           'font-medium text-slate-900' => $estaOrdenada && $direcaoAtual === $direcao,
+                           'flex items-center gap-2 rounded-chip px-1 py-1.5 hover:bg-subtle',
+                           'font-medium text-ink' => $estaOrdenada && $direcaoAtual === $direcao,
+                           'text-ink-muted' => !($estaOrdenada && $direcaoAtual === $direcao),
                        ])>
-                        <span class="w-4 text-center text-slate-500" aria-hidden="true">{{ $direcao === 'asc' ? '↑' : '↓' }}</span>{{ $texto }}
+                        <span class="w-4 text-center text-ink-subtle" aria-hidden="true">{{ $direcao === 'asc' ? '↑' : '↓' }}</span>{{ $texto }}
                     </a>
                 @endforeach
             </div>
@@ -71,21 +72,21 @@
                     <input id="{{ $idDoPainel }}-pesquisa" type="search" class="campo-formulario mb-2 py-1.5" placeholder="Pesquisar" autocomplete="off" data-pesquisa-filtro>
                 @endif
 
-                <div class="max-h-60 overflow-y-auto rounded-lg border border-slate-200 p-1">
-                    <label class="flex items-center gap-2 rounded-md px-2 py-1.5 font-medium hover:bg-slate-50">
+                <div class="max-h-60 overflow-y-auto rounded-botao border border-line p-1">
+                    <label class="flex items-center gap-2 rounded-chip px-2 py-1.5 font-medium hover:bg-subtle">
                         <input type="checkbox" class="caixa-selecao" data-selecionar-tudo>
                         (Selecionar tudo)
                     </label>
                     @foreach ($opcoes as $valor => $texto)
-                        <label class="flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-slate-50" data-item-filtro>
+                        <label class="flex items-center gap-2 rounded-chip px-2 py-1.5 hover:bg-subtle" data-item-filtro>
                             <input type="checkbox" name="{{ $chave }}[]" value="{{ $valor }}" class="caixa-selecao" data-opcao-filtro
                                    @checked($valoresSelecionados === [] || in_array((string) $valor, $valoresSelecionados, true))>
                             <span data-texto-opcao>{{ $texto }}</span>
                         </label>
                     @endforeach
-                    <p class="hidden px-2 py-1.5 text-slate-500" data-sem-resultados>Nenhum item encontrado.</p>
+                    <p class="hidden px-2 py-1.5 text-ink-subtle" data-sem-resultados>Nenhum item encontrado.</p>
                 </div>
-                <p class="mt-1.5 hidden text-xs text-red-700" role="alert" data-aviso-filtro>Selecione ao menos um item.</p>
+                <p class="mt-1.5 hidden text-xs text-danger" role="alert" data-aviso-filtro>Selecione ao menos um item.</p>
             @elseif ($tipo === 'texto')
                 <label for="{{ $idDoPainel }}-texto" class="rotulo-formulario">Contém</label>
                 <input id="{{ $idDoPainel }}-texto" type="search" name="busca" value="{{ $filtros['busca'] ?? '' }}" maxlength="100"
@@ -105,7 +106,7 @@
 
             <div class="mt-3 flex items-center gap-2">
                 @if ($filtroAtivo)
-                    <a href="{{ $urlComParametros($parametrosPreservados) }}" class="mr-auto text-slate-600 hover:underline">Limpar filtro</a>
+                    <a href="{{ $urlComParametros($parametrosPreservados) }}" class="mr-auto text-ink-muted hover:underline">Limpar filtro</a>
                 @endif
                 <button type="button" class="botao botao-secundario ml-auto py-1.5" popovertarget="{{ $idDoPainel }}" popovertargetaction="hide">Cancelar</button>
                 <button type="submit" class="botao botao-primario py-1.5">OK</button>

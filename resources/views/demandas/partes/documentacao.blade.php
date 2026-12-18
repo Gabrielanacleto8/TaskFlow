@@ -10,14 +10,14 @@
                 </a>
             @endcan
         </div>
-        <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200">
+        <ul class="divide-y divide-line rounded-lg border border-line">
             @forelse ($documentacao['documentos'] as $documento)
                 <li class="flex items-center gap-2 px-3 py-2">
-                    <x-icone nome="documento" class="size-4 text-slate-500" />
+                    <x-icone nome="documento" class="size-4 text-ink-subtle" />
                     <a href="{{ route('documentacao.documentos.show', $documento) }}" class="min-w-0 flex-1 truncate hover:underline">{{ $documento->titulo }}</a>
                     <x-documentacao.selo-status :status="$documento->status" />
                     @if ($documentacao['podeVincular'])
-                        <button type="button" class="botao-icone hover:text-red-700" title="Remover vínculo" aria-label="Remover vínculo com {{ $documento->titulo }}"
+                        <button type="button" class="botao-icone hover:text-danger" title="Remover vínculo" aria-label="Remover vínculo com {{ $documento->titulo }}"
                                 data-acao-remota data-metodo="DELETE" data-url="{{ route('documentacao.vinculos.demanda.documento.destroy', [$demanda, $documento]) }}"
                                 data-confirmacao="Remover o vínculo com o documento &quot;{{ $documento->titulo }}&quot;? O documento não é excluído.">
                             <x-icone nome="fechar" class="size-3.5" />
@@ -25,7 +25,7 @@
                     @endif
                 </li>
             @empty
-                <li class="px-3 py-3 text-slate-500">Nenhum documento vinculado.</li>
+                <li class="px-3 py-3 text-ink-subtle">Nenhum documento vinculado.</li>
             @endforelse
         </ul>
         @if ($documentacao['podeVincular'] && $documentacao['documentosDisponiveis']->isNotEmpty())
@@ -45,13 +45,13 @@
     @can('viewAny', App\Models\Processo::class)
         <section>
             <h4 class="mb-2 font-semibold">Processos</h4>
-            <ul class="divide-y divide-slate-200 rounded-lg border border-slate-200">
+            <ul class="divide-y divide-line rounded-lg border border-line">
                 @forelse ($documentacao['processos'] as $processo)
                     <li class="flex items-center gap-2 px-3 py-2">
-                        <x-icone nome="processo" class="size-4 text-slate-500" />
+                        <x-icone nome="processo" class="size-4 text-ink-subtle" />
                         <a href="{{ route('documentacao.processos.show', $processo) }}" class="min-w-0 flex-1 truncate hover:underline">{{ $processo->nome }}</a>
                         @if ($documentacao['podeVincular'])
-                            <button type="button" class="botao-icone hover:text-red-700" title="Remover vínculo" aria-label="Remover vínculo com {{ $processo->nome }}"
+                            <button type="button" class="botao-icone hover:text-danger" title="Remover vínculo" aria-label="Remover vínculo com {{ $processo->nome }}"
                                     data-acao-remota data-metodo="DELETE" data-url="{{ route('documentacao.vinculos.demanda.processo.destroy', [$demanda, $processo]) }}"
                                     data-confirmacao="Remover o vínculo com o processo &quot;{{ $processo->nome }}&quot;?">
                                 <x-icone nome="fechar" class="size-3.5" />
@@ -59,7 +59,7 @@
                         @endif
                     </li>
                 @empty
-                    <li class="px-3 py-3 text-slate-500">Nenhum processo vinculado.</li>
+                    <li class="px-3 py-3 text-ink-subtle">Nenhum processo vinculado.</li>
                 @endforelse
             </ul>
             @if ($documentacao['podeVincular'] && $documentacao['processosDisponiveis']->isNotEmpty())

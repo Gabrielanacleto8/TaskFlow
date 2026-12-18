@@ -7,6 +7,7 @@ use App\Http\Requests\UsuarioRequest;
 use App\Models\Empresa;
 use App\Models\Usuario;
 use App\Services\Autenticacao\SessaoDeLogin;
+use App\Tabelas\TabelaDeUsuarios;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -23,19 +24,7 @@ class UsuarioController extends Controller
     {
         Gate::authorize('viewAny', Usuario::class);
 
-        $busca = trim((string) $request->query('busca'));
-
-        $usuarios = Usuario::query()
-            ->withCount(['demandasSobResponsabilidade', 'empresas'])
-            ->when($busca !== '', function ($consulta) use ($busca) {
-                $termo = '%'.addcslashes($busca, '\\%_').'%';
-                $consulta->where(fn ($q) => $q->where('nome', 'like', $termo)->orWhere('email', 'like', $termo));
-            })
-            ->orderBy('nome')
-            ->paginate($this->itensPorPagina())
-            ->withQueryString();
-
-        return view('usuarios.index', ['usuarios' => $usuarios, 'busca' => $busca]);
+        return view('usuarios.index', ['grade' => (new TabelaDeUsuarios($request->user()))->definicao($request)]);
     }
 
     public function create(): View

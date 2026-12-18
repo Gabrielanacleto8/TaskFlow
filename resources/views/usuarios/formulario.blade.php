@@ -56,9 +56,9 @@
 
         {{-- Acesso às empresas: define quais demandas o usuário vê. --}}
         @php $empresasMarcadas = array_map('intval', (array) old('empresas', $empresasDoUsuario)); @endphp
-        <fieldset class="space-y-2 rounded-lg border border-slate-200 p-3 sm:col-span-2" data-acesso-empresas>
+        <fieldset class="space-y-2 rounded-lg border border-line p-3 sm:col-span-2" data-acesso-empresas>
             <legend class="px-1 text-sm font-medium">Acesso às empresas</legend>
-            <p class="text-xs text-slate-500">O usuário vê e recebe apenas demandas das empresas liberadas. Administradores acessam todas.</p>
+            <p class="text-xs text-ink-subtle">O usuário vê e recebe apenas demandas das empresas liberadas. Administradores acessam todas.</p>
 
             <label class="flex items-center gap-2 text-sm">
                 <input type="checkbox" name="acessa_todas_as_empresas" value="1" class="caixa-selecao" data-acessa-todas
@@ -66,16 +66,16 @@
                 Todas as empresas, inclusive as cadastradas no futuro
             </label>
 
-            <div class="grid max-h-48 gap-1 overflow-y-auto rounded-lg bg-slate-50 p-2 sm:grid-cols-2" data-lista-empresas-do-usuario>
+            <div class="grid max-h-48 gap-1 overflow-y-auto rounded-lg bg-canvas p-2 sm:grid-cols-2" data-lista-empresas-do-usuario>
                 @forelse ($empresas as $empresa)
                     <label class="flex items-center gap-2 text-sm">
                         <input type="checkbox" name="empresas[]" value="{{ $empresa->id }}" class="caixa-selecao"
                                @checked(in_array($empresa->id, $empresasMarcadas, true))>
                         <span class="truncate">{{ $empresa->nome }}</span>
-                        @unless ($empresa->ativo)<span class="text-xs text-slate-500">(inativa)</span>@endunless
+                        @unless ($empresa->ativo)<span class="text-xs text-ink-subtle">(inativa)</span>@endunless
                     </label>
                 @empty
-                    <p class="text-sm text-slate-500">Nenhuma empresa cadastrada.</p>
+                    <p class="text-sm text-ink-subtle">Nenhuma empresa cadastrada.</p>
                 @endforelse
             </div>
             <x-erro-campo campo="empresas" />

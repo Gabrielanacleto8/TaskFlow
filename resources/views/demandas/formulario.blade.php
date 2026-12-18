@@ -13,13 +13,13 @@
             <legend class="rotulo-formulario">Tipo *</legend>
             <div class="grid gap-2 sm:grid-cols-2">
                 @foreach (App\Enums\TipoDemanda::cases() as $tipo)
-                    <label class="flex cursor-pointer gap-2.5 rounded-lg border border-slate-300 bg-white p-3 transition-colors hover:bg-slate-50 has-checked:border-slate-800 has-checked:bg-slate-50 has-checked:ring-1 has-checked:ring-slate-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-slate-700">
+                    <label class="flex cursor-pointer gap-2.5 rounded-lg border border-line-strong bg-surface p-3 transition-colors hover:bg-canvas has-checked:border-primary has-checked:bg-canvas has-checked:ring-1 has-checked:ring-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
                         <input type="radio" name="tipo" value="{{ $tipo->value }}" class="sr-only" required
                                @checked(old('tipo', $demanda->tipo?->value) === $tipo->value)>
-                        <x-icone :nome="$tipo->icone()" class="mt-0.5 size-4 text-slate-700" />
+                        <x-icone :nome="$tipo->icone()" class="mt-0.5 size-4 text-ink-muted" />
                         <span>
-                            <span class="block text-sm font-medium text-slate-900">{{ $tipo->rotulo() }}</span>
-                            <span class="block text-xs text-slate-500">{{ $tipo->descricao() }}</span>
+                            <span class="block text-sm font-medium text-ink">{{ $tipo->rotulo() }}</span>
+                            <span class="block text-xs text-ink-subtle">{{ $tipo->descricao() }}</span>
                         </span>
                     </label>
                 @endforeach
@@ -118,10 +118,10 @@
         <div class="sm:col-span-2">
             <label for="imagens" class="rotulo-formulario">Imagens</label>
             <label for="imagens" data-area-imagens
-                   class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center text-sm text-slate-600 transition-colors hover:bg-slate-100 data-[arrastando=true]:border-slate-600 data-[arrastando=true]:bg-slate-100">
-                <x-icone nome="imagem" class="size-6 text-slate-400" />
-                <span><span class="font-medium text-slate-900">Selecione</span>, arraste ou cole (Ctrl+V) imagens aqui</span>
-                <span class="text-xs text-slate-500">
+                   class="flex cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong bg-canvas px-4 py-5 text-center text-sm text-ink-muted transition-colors hover:bg-subtle data-[arrastando=true]:border-accent data-[arrastando=true]:bg-subtle">
+                <x-icone nome="imagem" class="size-6 text-ink-subtle" />
+                <span><span class="font-medium text-ink">Selecione</span>, arraste ou cole (Ctrl+V) imagens aqui</span>
+                <span class="text-xs text-ink-subtle">
                     {{ strtoupper(implode(', ', config('taskflow.imagens.extensoes_permitidas'))) }} · até {{ (int) (config('taskflow.imagens.tamanho_maximo_kb') / 1024) }} MB cada · até {{ config('taskflow.imagens.limite_por_envio') }} por envio
                 </span>
             </label>
@@ -129,7 +129,7 @@
                    accept="{{ collect(config('taskflow.imagens.extensoes_permitidas'))->map(fn ($extensao) => '.'.$extensao)->implode(',') }}">
             <ul class="mt-2 grid grid-cols-4 gap-2 empty:hidden sm:grid-cols-6" data-previa-imagens aria-label="Imagens selecionadas"></ul>
             @if ($demanda->exists && $demanda->imagens()->exists())
-                <p class="mt-1 text-xs text-slate-500">As imagens já enviadas ficam nos detalhes da demanda, onde também podem ser excluídas.</p>
+                <p class="mt-1 text-xs text-ink-subtle">As imagens já enviadas ficam nos detalhes da demanda, onde também podem ser excluídas.</p>
             @endif
             <x-erro-campo campo="imagens" />
         </div>
@@ -140,7 +140,7 @@
             </p>
         @endif
 
-        <div class="flex justify-end gap-2 border-t border-slate-200 pt-4 sm:col-span-2">
+        <div class="flex justify-end gap-2 border-t border-line pt-4 sm:col-span-2">
             <button type="button" class="botao botao-secundario" data-fechar-modal>Cancelar</button>
             <button type="submit" class="botao botao-primario">{{ $demanda->exists ? 'Salvar alterações' : 'Criar demanda' }}</button>
         </div>

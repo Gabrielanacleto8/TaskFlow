@@ -42,13 +42,13 @@
         <div data-editor-documento data-modo="modelo" data-url-busca-documentos="{{ route('documentacao.pesquisa.documentos') }}">
             <span class="rotulo-formulario">Conteúdo</span>
             @include('documentacao.partes.barra-do-editor', ['comImagem' => false])
-            <div class="conteudo-documento editor-documento min-h-[50vh] rounded-xl border border-slate-200 bg-white px-6 py-5" data-area-editor></div>
+            <div class="conteudo-documento editor-documento min-h-[50vh] rounded-xl border border-line bg-surface px-6 py-5" data-area-editor></div>
             <script type="application/json" data-conteudo-inicial>@json($modelo->conteudo)</script>
             <template data-html-inicial>{!! $modelo->conteudo_html !!}</template>
             <x-erro-campo campo="conteudo_html" />
         </div>
 
-        <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
+        <div class="flex justify-end gap-2 border-t border-line pt-4">
             <a href="{{ route('documentacao.modelos.index') }}" class="botao botao-secundario">Cancelar</a>
             <button type="submit" class="botao botao-primario">Salvar modelo</button>
         </div>

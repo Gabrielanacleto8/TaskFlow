@@ -6,10 +6,10 @@ use App\Enums\PermissaoDocumentacao;
 use App\Enums\StatusDocumento;
 use App\Http\Controllers\Controller;
 use App\Models\Documento;
+use App\Tabelas\TabelaDeRevisoes;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 /**
@@ -49,21 +49,10 @@ class AprovacaoController extends Controller
     {
         Gate::authorize('viewAny', Documento::class);
 
-        $situacao = $request->validate(['situacao' => ['nullable', Rule::in(['vencida', 'proxima', 'sem_responsavel'])]])['situacao'] ?? 'vencida';
-        $hoje = today();
-        $antecedencia = (int) config('taskflow.documentacao.revisao.dias_de_antecedencia_do_alerta');
-
-        $documentos = Documento::query()
-            ->visiveisPara($request->user())
-            ->where('status', '!=', StatusDocumento::Arquivado->value)
-            ->with(['responsavel:id,nome', 'categoria:id,nome'])
-            ->when($situacao === 'vencida', fn (Builder $q) => $q->whereDate('proxima_revisao_em', '<', $hoje)->orderBy('proxima_revisao_em'))
-            ->when($situacao === 'proxima', fn (Builder $q) => $q->whereDate('proxima_revisao_em', '>=', $hoje)
-                ->whereDate('proxima_revisao_em', '<=', $hoje->copy()->addDays($antecedencia))->orderBy('proxima_revisao_em'))
-            ->when($situacao === 'sem_responsavel', fn (Builder $q) => $q->whereNotNull('versao_publicada_id')->whereNull('responsavel_id')->orderBy('titulo'))
-            ->paginate($this->itensPorPagina())
-            ->withQueryString();
-
-        return view('documentacao.revisoes', ['documentos' => $documentos, 'situacao' => $situacao, 'antecedencia' => $antecedencia]);
+        return view('documentacao.revisoes', [
+            'situacao' => TabelaDeRevisoes::situacao($request),
+            'antecedencia' => (int) config('taskflow.documentacao.revisao.dias_de_antecedencia_do_alerta'),
+            'grade' => (new TabelaDeRevisoes($request->user()))->definicao($request),
+        ]);
     }
 }

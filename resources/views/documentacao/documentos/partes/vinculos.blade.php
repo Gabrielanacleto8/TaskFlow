@@ -5,10 +5,10 @@
         @forelse ($demandas as $demanda)
             <li class="flex items-start justify-between gap-2">
                 <a href="{{ route('demandas.show', $demanda) }}" class="min-w-0 hover:underline">
-                    <span class="text-slate-500 tabular-nums">#{{ $demanda->id }}</span> {{ $demanda->titulo }}
+                    <span class="text-ink-subtle tabular-nums">#{{ $demanda->id }}</span> {{ $demanda->titulo }}
                 </a>
                 @can('update', $documento)
-                    <button type="button" class="botao-icone shrink-0 hover:text-red-700" title="Remover vínculo" aria-label="Remover vínculo com a demanda #{{ $demanda->id }}"
+                    <button type="button" class="botao-icone shrink-0 hover:text-danger" title="Remover vínculo" aria-label="Remover vínculo com a demanda #{{ $demanda->id }}"
                             data-acao-remota data-metodo="DELETE" data-url="{{ route('documentacao.vinculos.documento.destroy', [$documento, $demanda]) }}"
                             data-confirmacao="Remover o vínculo com a demanda #{{ $demanda->id }}?">
                         <x-icone nome="fechar" class="size-3.5" />
@@ -16,7 +16,7 @@
                 @endcan
             </li>
         @empty
-            <li class="text-slate-500">Nenhuma demanda vinculada.</li>
+            <li class="text-ink-subtle">Nenhuma demanda vinculada.</li>
         @endforelse
     </ul>
     @can('update', $documento)

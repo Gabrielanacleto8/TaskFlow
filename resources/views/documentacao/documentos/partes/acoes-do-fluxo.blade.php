@@ -14,7 +14,7 @@
 @if ($decisoes->isNotEmpty())
     <section class="cartao-painel p-4 text-sm" aria-labelledby="titulo-fluxo">
         <h2 id="titulo-fluxo" class="mb-1 font-semibold">Aprovação</h2>
-        <p class="mb-3 text-xs text-slate-500">Toda decisão fica registrada no histórico com usuário, data e observação.</p>
+        <p class="mb-3 text-xs text-ink-subtle">Toda decisão fica registrada no histórico com usuário, data e observação.</p>
         @foreach ($decisoes as [$decisao, $rotulo, $classe, $exigeObservacao])
             <form method="POST" action="{{ route('documentacao.documentos.decisao', $documento) }}" data-formulario-assincrono class="mb-2 space-y-2">
                 @csrf

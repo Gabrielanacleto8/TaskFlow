@@ -42,7 +42,7 @@
 <th {{ $attributes }} @if ($estaOrdenada) aria-sort="{{ $direcaoAtual === 'asc' ? 'ascending' : 'descending' }}" @endif>
     <div class="flex items-center gap-1">
         <a href="{{ $urlDeOrdenacao($proximaDirecao) }}"
-           @class(['inline-flex items-center gap-1 hover:text-slate-900', 'text-slate-900' => $estaOrdenada])>
+           @class(['inline-flex items-center gap-1 hover:text-ink', 'text-ink' => $estaOrdenada])>
             {{ $rotulo }}
             @if ($estaOrdenada)
                 <span aria-hidden="true">{{ $direcaoAtual === 'asc' ? '↑' : '↓' }}</span>
@@ -52,9 +52,9 @@
         @if ($tipo)
             <button type="button" popovertarget="{{ $idDoPainel }}"
                     @class([
-                        'grid size-6 cursor-pointer place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-slate-700',
-                        'bg-slate-800 text-white hover:bg-slate-700' => $filtroAtivo,
-                        'text-slate-400 hover:bg-slate-100 hover:text-slate-700' => ! $filtroAtivo,
+                        'grid size-6 cursor-pointer place-items-center rounded-md transition-colors focus-visible:outline-2 focus-visible:outline-accent',
+                        'bg-primary text-on-primary hover:bg-primary-hover' => $filtroAtivo,
+                        'text-ink-subtle hover:bg-subtle hover:text-ink-muted' => ! $filtroAtivo,
                     ])
                     title="Filtrar {{ mb_strtolower($rotulo) }}{{ $filtroAtivo ? ' (filtro ativo)' : '' }}"
                     aria-label="Filtrar {{ mb_strtolower($rotulo) }}{{ $filtroAtivo ? ' (filtro ativo)' : '' }}">

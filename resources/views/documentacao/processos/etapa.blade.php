@@ -41,7 +41,7 @@
         </div>
         @include('documentacao.partes.seletor-documentos', ['nome' => 'documentos', 'selecionados' => $etapa->exists ? $etapa->documentos->pluck('id')->all() : []])
 
-        <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
+        <div class="flex justify-end gap-2 border-t border-line pt-4">
             <button type="button" class="botao botao-secundario" data-fechar-modal>Cancelar</button>
             <button type="submit" class="botao botao-primario">Salvar</button>
         </div>

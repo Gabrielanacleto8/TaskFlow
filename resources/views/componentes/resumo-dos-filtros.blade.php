@@ -47,18 +47,18 @@
 @if ($etiquetas !== [] || filled($mensagemSemFiltros ?? null))
     <div class="flex min-h-8 flex-wrap items-center gap-2 text-sm">
         @if ($etiquetas === [])
-            <p class="text-slate-500">{{ $mensagemSemFiltros }}</p>
+            <p class="text-ink-subtle">{{ $mensagemSemFiltros }}</p>
         @else
             @foreach ($etiquetas as $etiqueta)
-                <span class="selo max-w-full gap-1 border border-slate-200 bg-white py-0.5 pr-1 text-slate-700">
+                <span class="selo max-w-full gap-1 border border-line bg-surface py-0.5 pr-1 text-ink-muted">
                     <span class="truncate">{{ $etiqueta['texto'] }}</span>
-                    <a href="{{ $urlSem($etiqueta['remover']) }}" class="grid size-5 place-items-center rounded hover:bg-slate-100"
+                    <a href="{{ $urlSem($etiqueta['remover']) }}" class="grid size-5 place-items-center rounded hover:bg-subtle"
                        aria-label="Remover filtro {{ $etiqueta['texto'] }}" title="Remover filtro">
                         <x-icone nome="fechar" class="size-3" />
                     </a>
                 </span>
             @endforeach
-            <a href="{{ $urlSemFiltros }}" class="text-slate-600 hover:underline">Limpar todos</a>
+            <a href="{{ $urlSemFiltros }}" class="text-ink-muted hover:underline">Limpar todos</a>
         @endif
     </div>
 @endif

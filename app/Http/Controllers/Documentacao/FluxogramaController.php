@@ -9,6 +9,7 @@ use App\Models\Documento;
 use App\Models\Fluxograma;
 use App\Models\Processo;
 use App\Models\Usuario;
+use App\Tabelas\TabelaDeFluxogramas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,18 +22,7 @@ class FluxogramaController extends Controller
     {
         Gate::authorize('viewAny', Fluxograma::class);
 
-        $busca = trim(mb_substr((string) $request->query('busca'), 0, 100));
-
-        return view('documentacao.fluxogramas.index', [
-            'fluxogramas' => Fluxograma::query()
-                ->visiveisPara($request->user())
-                ->with(['processo:id,nome', 'documento:id,titulo', 'usuario:id,nome'])
-                ->when($busca !== '', fn ($q) => $q->pesquisar($busca))
-                ->latest('atualizado_em')
-                ->paginate($this->itensPorPagina())
-                ->withQueryString(),
-            'busca' => $busca,
-        ]);
+        return view('documentacao.fluxogramas.index', ['grade' => (new TabelaDeFluxogramas($request->user()))->definicao($request)]);
     }
 
     public function create(Request $request): View

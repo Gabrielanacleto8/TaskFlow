@@ -14,13 +14,13 @@
         @if ($codigosDeRecuperacao)
             <section class="cartao-painel space-y-3 p-5">
                 <h2 class="text-base font-semibold">Guarde os seus códigos de recuperação</h2>
-                <p class="text-sm text-slate-600">
+                <p class="text-sm text-ink-muted">
                     Cada código vale uma única vez e substitui o código do aplicativo se você perder o celular.
                     Guarde-os em um gerenciador de senhas. <strong>Eles não serão exibidos novamente.</strong>
                 </p>
                 <ul class="grid grid-cols-2 gap-2 font-mono text-sm">
                     @foreach ($codigosDeRecuperacao as $codigo)
-                        <li class="rounded-lg border border-slate-200 px-3 py-1.5">{{ $codigo }}</li>
+                        <li class="rounded-lg border border-line px-3 py-1.5">{{ $codigo }}</li>
                     @endforeach
                 </ul>
             </section>
@@ -30,7 +30,7 @@
             <section class="cartao-painel space-y-4 p-5">
                 <div>
                     <h2 class="text-base font-semibold">Dois fatores ativado</h2>
-                    <p class="mt-1 text-sm text-slate-600">
+                    <p class="mt-1 text-sm text-ink-muted">
                         Ativado em {{ $usuario->dois_fatores_confirmado_em->format('d/m/Y \à\s H:i') }}.
                         Códigos de recuperação restantes: <strong>{{ $codigosRestantes }}</strong>.
                     </p>
@@ -46,7 +46,7 @@
                 </form>
 
                 @unless ($obrigatorio)
-                    <form method="POST" action="{{ route('conta.dois-fatores.desativar') }}" class="space-y-2 border-t border-slate-200 pt-4">
+                    <form method="POST" action="{{ route('conta.dois-fatores.desativar') }}" class="space-y-2 border-t border-line pt-4">
                         @csrf
                         @method('DELETE')
                         <label for="senha_atual_desativar" class="rotulo-formulario">Desativar dois fatores (confirme a senha)</label>
@@ -60,16 +60,16 @@
             </section>
         @else
             <section class="cartao-painel space-y-4 p-5">
-                <ol class="list-decimal space-y-3 pl-5 text-sm text-slate-700">
+                <ol class="list-decimal space-y-3 pl-5 text-sm text-ink-muted">
                     <li>
                         Instale um aplicativo autenticador no celular (Google Authenticator, Microsoft Authenticator, Authy, 1Password...).
                     </li>
                     <li>
                         No aplicativo, escolha <em>adicionar conta</em> &rarr; <em>inserir chave de configuração</em> e informe:
                         <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                            <dt class="text-slate-500">Conta</dt><dd>{{ $usuario->email }}</dd>
-                            <dt class="text-slate-500">Chave</dt><dd class="font-mono break-all select-all">{{ $segredoFormatado }}</dd>
-                            <dt class="text-slate-500">Tipo</dt><dd>Baseada em tempo (TOTP)</dd>
+                            <dt class="text-ink-subtle">Conta</dt><dd>{{ $usuario->email }}</dd>
+                            <dt class="text-ink-subtle">Chave</dt><dd class="font-mono break-all select-all">{{ $segredoFormatado }}</dd>
+                            <dt class="text-ink-subtle">Tipo</dt><dd>Baseada em tempo (TOTP)</dd>
                         </dl>
                         <p class="mt-2">
                             No celular, você também pode tocar em <a href="{{ $uriDeConfiguracao }}" class="underline">abrir no aplicativo autenticador</a>.

@@ -26,12 +26,13 @@
         $listaDeModulos = $modulosParaFiltro->mapWithKeys(fn ($modulo) => [$modulo => $modulo])->all();
         $opcoesDeSituacaoDoPrazo = App\Http\Requests\FiltroDemandaRequest::OPCOES_DE_SITUACAO_DO_PRAZO;
 
-        // Filtros da barra: cada um tem o seu painel (popover), aberto pelo chip e pelo título da coluna, quando houver.
+        // Filtros da barra: cada um tem o seu painel (popover). Os principais viram botões na barra; os demais ficam no menu "+ Filtro"
+        // (e aparecem na barra quando ativos). O título da coluna, quando há, abre o mesmo painel.
         $filtrosDaBarra = [
-            ['coluna' => 'status', 'rotulo' => 'Status', 'tipo' => 'lista', 'chave' => 'status',
+            ['coluna' => 'status', 'rotulo' => 'Status', 'icone' => 'circulo', 'principal' => true, 'tipo' => 'lista', 'chave' => 'status',
                 'opcoes' => Illuminate\Support\Arr::except(App\Enums\StatusDemanda::opcoes(), App\Enums\StatusDemanda::Concluida->value)],
-            ['coluna' => 'responsavel', 'rotulo' => 'Responsável', 'tipo' => 'lista', 'chave' => 'responsavel_id', 'opcoes' => $listaDeUsuarios],
-            ['coluna' => 'prioridade', 'rotulo' => 'Prioridade', 'tipo' => 'lista', 'chave' => 'prioridade', 'opcoes' => App\Enums\PrioridadeDemanda::opcoes()],
+            ['coluna' => 'responsavel', 'rotulo' => 'Responsável', 'icone' => 'usuario', 'principal' => true, 'tipo' => 'lista', 'chave' => 'responsavel_id', 'opcoes' => $listaDeUsuarios],
+            ['coluna' => 'prioridade', 'rotulo' => 'Prioridade', 'icone' => 'etiqueta', 'principal' => true, 'tipo' => 'lista', 'chave' => 'prioridade', 'opcoes' => App\Enums\PrioridadeDemanda::opcoes()],
             ['coluna' => 'prazo', 'rotulo' => 'Prazo', 'tipo' => 'lista', 'chave' => 'situacao_prazo', 'opcoes' => $opcoesDeSituacaoDoPrazo],
             ['coluna' => 'modulo', 'rotulo' => 'Módulo', 'tipo' => 'lista', 'chave' => 'modulo', 'opcoes' => $listaDeModulos],
             ['coluna' => 'tipo', 'rotulo' => 'Tipo', 'tipo' => 'lista', 'chave' => 'tipo', 'opcoes' => App\Enums\TipoDemanda::opcoes()],
@@ -67,10 +68,11 @@
 
         $podeFinalizarEmLote = $demandas->isNotEmpty() && auth()->user()->can('update', $demandas->first());
         $colunasEscolhiveis = [
-            'id' => '#', 'modulo' => 'Módulo', 'solicitante' => 'Solicitante', 'responsavel' => 'Responsável',
-            'prazo' => 'Prazo', 'prioridade' => 'Prioridade', 'status' => 'Status',
+            'id' => '#', 'status' => 'Status', 'tipo' => 'Tipo', 'empresa' => 'Empresa', 'modulo' => 'Módulo', 'solicitante' => 'Solicitante',
+            'responsavel' => 'Responsável', 'prioridade' => 'Prioridade', 'prazo' => 'Prazo', 'criado_em' => 'Criada em',
         ];
         $camposDaBusca = request()->except(['busca', 'page']);
+        $urlSemFiltros = request()->url().(request()->hasAny(['ordenar', 'direcao', 'por_pagina']) ? '?'.http_build_query(request()->only(['ordenar', 'direcao', 'por_pagina'])) : '');
     @endphp
 
     <div class="ds" @if ($podeFinalizarEmLote) data-selecao-em-lote data-url-finalizar="{{ route('demandas.finalizar-em-lote') }}" @endif>
@@ -79,9 +81,9 @@
         @endif
 
         <div class="overflow-hidden rounded-card border border-line bg-surface">
-            {{-- Barra de filtros --}}
-            <div class="flex flex-wrap items-center gap-2 border-b border-line px-4 py-3">
-                <form method="GET" action="{{ route('demandas.index') }}" role="search" class="relative w-65 max-w-full">
+            {{-- Barra de ferramentas --}}
+            <div class="flex flex-wrap items-center gap-2 border-b border-line p-3">
+                <form method="GET" action="{{ route('demandas.index') }}" role="search" class="relative w-80 max-w-full">
                     @foreach ($camposDaBusca as $nome => $valor)
                         @foreach ((array) $valor as $item)
                             @if (is_scalar($item))
@@ -91,22 +93,33 @@
                     @endforeach
                     <label for="busca" class="sr-only">Buscar demandas</label>
                     <x-icone nome="pesquisar" traco="2" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" />
-                    <input id="busca" type="search" name="busca" value="{{ $filtros['busca'] ?? '' }}" maxlength="100" autocomplete="off"
-                           placeholder="Buscar por título, descrição ou solicitante"
-                           class="h-8 w-full rounded-botao border border-line-strong bg-surface pr-3 pl-9 text-body text-ink placeholder:text-ink-subtle">
+                    <input id="busca" type="search" name="busca" value="{{ $filtros['busca'] ?? '' }}" maxlength="100" autocomplete="off" data-atalho-busca
+                           placeholder="Buscar por título, descrição ou solicitante" aria-keyshortcuts="/"
+                           class="h-8 w-full rounded-botao border border-line-strong bg-surface pr-9 pl-9 text-body text-ink shadow-botao placeholder:text-ink-subtle">
+                    <kbd class="ds-tecla pointer-events-none absolute top-1/2 right-2 -translate-y-1/2" aria-hidden="true">/</kbd>
                 </form>
 
+                {{-- Filtros principais: botão com seta; ativo, mostra o valor em azul. --}}
                 @foreach ($filtrosDaBarra as $filtro)
+                    @continue(! ($filtro['principal'] ?? false))
                     @php $textoAtivo = $textoDoFiltroAtivo($filtro); @endphp
-                    @if ($textoAtivo === null)
-                        <button type="button" class="ds-chip-filtro" popovertarget="filtro-coluna-{{ $filtro['coluna'] }}" aria-label="Adicionar filtro de {{ mb_strtolower($filtro['rotulo']) }}">
-                            <x-icone nome="mais" traco="2" class="size-3" />{{ $filtro['rotulo'] }}
-                        </button>
-                    @else
-                        <span class="ds-chip-filtro-ativo">
-                            <button type="button" class="h-full min-w-0 cursor-pointer truncate rounded-l-full pr-1 pl-3" popovertarget="filtro-coluna-{{ $filtro['coluna'] }}"
+                    <button type="button" class="ds-botao-filtro" popovertarget="filtro-coluna-{{ $filtro['coluna'] }}" @if ($textoAtivo) data-filtro-ativo @endif
+                            title="{{ $textoAtivo ?? 'Filtrar por '.mb_strtolower($filtro['rotulo']) }}">
+                        <x-icone :nome="$filtro['icone']" traco="2" class="size-4" />
+                        <span class="truncate">{{ $textoAtivo ?? $filtro['rotulo'] }}</span>
+                        <x-icone nome="seta-baixo" traco="2" class="size-3.5" />
+                    </button>
+                @endforeach
+
+                {{-- Demais filtros, quando ativos: etiqueta com "x" para remover. --}}
+                @foreach ($filtrosDaBarra as $filtro)
+                    @continue($filtro['principal'] ?? false)
+                    @php $textoAtivo = $textoDoFiltroAtivo($filtro); @endphp
+                    @if ($textoAtivo)
+                        <span class="ds-chip-filtro-ativo h-8">
+                            <button type="button" class="h-full min-w-0 cursor-pointer truncate pr-1 pl-3" popovertarget="filtro-coluna-{{ $filtro['coluna'] }}"
                                     title="{{ $textoAtivo }}" aria-label="Alterar filtro {{ $textoAtivo }}">{{ $textoAtivo }}</button>
-                            <a href="{{ $urlSem($chavesDoFiltro($filtro)) }}" class="grid h-full place-items-center rounded-r-full pr-2.5 pl-1 hover:opacity-80"
+                            <a href="{{ $urlSem($chavesDoFiltro($filtro)) }}" class="grid h-full place-items-center pr-2.5 pl-1 hover:opacity-80"
                                aria-label="Remover filtro {{ $textoAtivo }}" title="Remover filtro">
                                 <x-icone nome="fechar" traco="2" class="size-3" />
                             </a>
@@ -114,23 +127,31 @@
                     @endif
                 @endforeach
 
+                <button type="button" class="ds-botao-fantasma" popovertarget="menu-mais-filtros" data-ancora-filtros>
+                    <x-icone nome="mais" traco="2" class="size-4" />Filtro
+                </button>
+                <div popover id="menu-mais-filtros" class="ds ds-menu" data-menu-flutuante>
+                    @foreach ($filtrosDaBarra as $filtro)
+                        @continue($filtro['principal'] ?? false)
+                        <button type="button" class="ds-item-menu" popovertarget="filtro-coluna-{{ $filtro['coluna'] }}">{{ $filtro['rotulo'] }}</button>
+                    @endforeach
+                </div>
+
                 @if ($haFiltroAtivo)
-                    <a href="{{ request()->url().(request()->hasAny(['ordenar', 'direcao', 'por_pagina']) ? '?'.http_build_query(request()->only(['ordenar', 'direcao', 'por_pagina'])) : '') }}"
-                       class="text-label text-ink-muted hover:text-ink hover:underline">Limpar filtros</a>
+                    <a href="{{ $urlSemFiltros }}" class="ds-botao-fantasma">Limpar</a>
                 @endif
 
                 <div class="ml-auto flex items-center gap-2">
-                    <p class="text-caption text-ink-subtle max-lg:hidden">Clique no título de uma coluna para filtrar</p>
+                    @include('componentes.seletor-de-colunas', ['tabela' => 'acompanhamento', 'colunas' => $colunasEscolhiveis])
                     @if ($podeFinalizarEmLote)
                         {{-- Modo de seleção: mostra as caixas e faz o clique na linha selecionar, em vez de abrir o modal. --}}
                         <button type="button" class="ds-botao ds-botao-secundario h-8 px-3" data-alternar-modo-selecao aria-pressed="false">
                             <x-icone nome="selecionar" traco="2" class="size-4" /><span data-rotulo-modo-selecao>Selecionar</span>
                         </button>
                     @endif
-                    @include('componentes.seletor-de-colunas', ['tabela' => 'acompanhamento', 'colunas' => $colunasEscolhiveis])
                 </div>
 
-                {{-- Painéis dos filtros (popover): abrem pelos chips acima e pelos títulos das colunas. --}}
+                {{-- Painéis dos filtros (popover). --}}
                 @foreach ($filtrosDaBarra as $filtro)
                     <x-painel-filtro-coluna :rotulo="$filtro['rotulo']" :coluna="$filtro['coluna']" :ordenacao="$ordenacao" :tipo="$filtro['tipo']"
                                             :chave="$filtro['chave']" :opcoes="$filtro['opcoes']" :filtros="$filtros" />
@@ -139,32 +160,37 @@
 
             @if ($podeFinalizarEmLote)
                 {{-- Barra do modo de seleção. --}}
-                <div class="flex flex-wrap items-center gap-3 border-b border-line bg-subtle px-4 py-2.5" data-barra-selecao hidden>
+                <div class="flex flex-wrap items-center gap-3 border-b border-line bg-subtle px-3 py-2" data-barra-selecao hidden>
                     <span class="text-body text-ink-muted" data-contador-selecao aria-live="polite">Clique nas linhas para selecioná-las</span>
                     <button type="button" class="cursor-pointer text-label text-ink-muted hover:underline" data-limpar-selecao>Limpar seleção</button>
-                    <button type="button" class="ds-botao ds-botao-primario ml-auto" data-finalizar-selecionadas disabled>
+                    <button type="button" class="ds-botao ds-botao-primario ml-auto h-8" data-finalizar-selecionadas disabled>
                         <x-icone nome="concluir" traco="2" class="size-4" />Finalizar selecionadas
                     </button>
                 </div>
             @endif
 
-            <div class="overflow-x-auto">
+            {{-- Área rolável com cabeçalho fixo. --}}
+            <div class="max-h-[calc(100dvh-15rem)] min-h-64 overflow-auto">
                 <table class="ds-tabela" data-colunas-da-tabela="acompanhamento">
                     <thead>
                         <tr>
                             @if ($podeFinalizarEmLote)
-                                <th class="coluna-selecao w-10">
+                                <th class="coluna-selecao w-8">
                                     <input type="checkbox" class="caixa-selecao" data-selecionar-todas aria-label="Selecionar todas as demandas desta página">
                                 </th>
                             @endif
                             <x-demanda.titulo-coluna data-coluna="id" class="w-16" coluna="id" rotulo="#" :ordenacao="$ordenacao" />
                             <x-demanda.titulo-coluna coluna="titulo" rotulo="Demanda" :ordenacao="$ordenacao" />
+                            <x-demanda.titulo-coluna data-coluna="status" coluna="status" rotulo="Status" :ordenacao="$ordenacao" filtravel :chaves="['status']" :filtros="$filtros" />
+                            <x-demanda.titulo-coluna data-coluna="tipo" coluna="tipo" rotulo="Tipo" :ordenacao="$ordenacao" filtravel :chaves="['tipo']" :filtros="$filtros" />
+                            <x-demanda.titulo-coluna data-coluna="empresa" coluna="empresa" rotulo="Empresa" :ordenacao="$ordenacao" filtravel :chaves="['empresa_id']" :filtros="$filtros" />
                             <x-demanda.titulo-coluna data-coluna="modulo" coluna="modulo" rotulo="Módulo" :ordenacao="$ordenacao" filtravel :chaves="['modulo']" :filtros="$filtros" />
                             <x-demanda.titulo-coluna data-coluna="solicitante" coluna="solicitante" rotulo="Solicitante" :ordenacao="$ordenacao" />
                             <x-demanda.titulo-coluna data-coluna="responsavel" coluna="responsavel" rotulo="Responsável" :ordenacao="$ordenacao" filtravel :chaves="['responsavel_id']" :filtros="$filtros" />
-                            <x-demanda.titulo-coluna data-coluna="prazo" coluna="prazo" rotulo="Prazo" :ordenacao="$ordenacao" filtravel setas :chaves="['situacao_prazo']" :filtros="$filtros" />
                             <x-demanda.titulo-coluna data-coluna="prioridade" coluna="prioridade" rotulo="Prioridade" :ordenacao="$ordenacao" filtravel :chaves="['prioridade']" :filtros="$filtros" />
-                            <x-demanda.titulo-coluna data-coluna="status" coluna="status" rotulo="Status" :ordenacao="$ordenacao" filtravel :chaves="['status']" :filtros="$filtros" />
+                            <x-demanda.titulo-coluna data-coluna="prazo" class="text-right" coluna="prazo" rotulo="Prazo" :ordenacao="$ordenacao" filtravel setas :chaves="['situacao_prazo']" :filtros="$filtros" />
+                            <x-demanda.titulo-coluna data-coluna="criado_em" class="text-right" coluna="criado_em" rotulo="Criada em" :ordenacao="$ordenacao" filtravel :chaves="['data_inicial', 'data_final']" :filtros="$filtros" />
+                            <th class="coluna-de-acoes w-10"><span class="sr-only">Ações</span></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -172,55 +198,84 @@
                             {{-- A linha inteira abre os detalhes, pelo clique ou pelo Enter (no modo de seleção, marca a linha). --}}
                             <tr tabindex="0" data-abrir-modal="{{ route('demandas.show', $demanda) }}" aria-label="Demanda #{{ $demanda->id }}: {{ $demanda->titulo }}">
                                 @if ($podeFinalizarEmLote)
-                                    <td class="coluna-selecao w-10 pr-0">
+                                    <td class="coluna-selecao w-8 pr-0">
                                         <input type="checkbox" class="caixa-selecao" value="{{ $demanda->id }}" data-selecionar-linha
                                                aria-label="Selecionar a demanda {{ $demanda->titulo }}">
                                     </td>
                                 @endif
-                                <td data-coluna="id" class="font-mono text-id text-ink-subtle">#{{ $demanda->id }}</td>
-                                <td>
-                                    <span class="block max-w-70 truncate text-body-strong" title="{{ $demanda->titulo }}">{{ $demanda->titulo }}</span>
-                                    <span class="block max-w-70 truncate text-caption text-ink-subtle">{{ $demanda->tipo->rotulo() }} · {{ $demanda->empresa->nome }}</span>
-                                </td>
-                                <td data-coluna="modulo">
-                                    @if ($demanda->modulo)
-                                        <span class="ds-chip max-w-40 border border-line text-ink-muted">
-                                            <x-icone nome="pacote" traco="2" class="size-3 text-ink-subtle" /><span class="truncate">{{ $demanda->modulo }}</span>
-                                        </span>
+                                <td data-coluna="id" class="font-mono text-id text-accent">#{{ $demanda->id }}</td>
+                                <td><span class="block max-w-80 truncate font-medium" title="{{ $demanda->titulo }}">{{ $demanda->titulo }}</span></td>
+                                <td data-coluna="status">
+                                    @can('update', $demanda)
+                                        <button type="button" class="ds-status-selecionavel" popovertarget="status-demanda-{{ $demanda->id }}"
+                                                aria-label="Alterar status da demanda #{{ $demanda->id }}">
+                                            <x-demanda.status :status="$demanda->status" />
+                                            <x-icone nome="seta-baixo" traco="2" class="size-3 shrink-0 text-ink-subtle" />
+                                        </button>
+                                        <div popover id="status-demanda-{{ $demanda->id }}" class="ds ds-menu text-left" data-menu-flutuante>
+                                            @foreach (App\Enums\StatusDemanda::cases() as $opcaoStatus)
+                                                @if ($opcaoStatus !== $demanda->status)
+                                                    <button type="button" class="ds-item-menu"
+                                                            data-acao-remota
+                                                            data-url="{{ route('demandas.alterar-status', $demanda) }}"
+                                                            data-metodo="PATCH"
+                                                            data-corpo='{"status":"{{ $opcaoStatus->value }}"}'>
+                                                        <x-demanda.status :status="$opcaoStatus" />
+                                                    </button>
+                                                @endif
+                                            @endforeach
+                                        </div>
                                     @else
-                                        <span class="text-ink-subtle">—</span>
-                                    @endif
+                                        <x-demanda.status :status="$demanda->status" />
+                                    @endcan
                                 </td>
-                                <td data-coluna="solicitante">
-                                    @if ($demanda->solicitante)
-                                        <span class="flex items-center gap-2">
-                                            <x-demanda.avatar :nome="$demanda->solicitante" variante="suave" class="size-6" />
-                                            <span class="max-w-36 truncate">{{ $demanda->solicitante }}</span>
-                                        </span>
-                                    @else
-                                        <span class="text-ink-subtle">—</span>
-                                    @endif
-                                </td>
+                                <td data-coluna="tipo" class="text-ink-muted">{{ $demanda->tipo->rotulo() }}</td>
+                                <td data-coluna="empresa"><span class="block max-w-48 truncate" title="{{ $demanda->empresa->nome }}">{{ $demanda->empresa->nome }}</span></td>
+                                <td data-coluna="modulo">{{ $demanda->modulo ?? '—' }}</td>
+                                <td data-coluna="solicitante"><span class="block max-w-40 truncate">{{ $demanda->solicitante ?? '—' }}</span></td>
                                 <td data-coluna="responsavel">
-                                    <span class="flex items-center gap-2">
-                                        <x-demanda.avatar :nome="$demanda->responsavel->nome" class="size-6" />
-                                        <span class="max-w-36 truncate">{{ $demanda->responsavel->nome }}</span>
+                                    <span class="flex items-center gap-1.5">
+                                        <x-demanda.avatar :nome="$demanda->responsavel->nome" class="size-5" />
+                                        <span class="max-w-40 truncate">{{ $demanda->responsavel->nome }}</span>
                                     </span>
                                 </td>
-                                <td data-coluna="prazo"><x-demanda.prazo :demanda="$demanda" /></td>
                                 <td data-coluna="prioridade"><x-demanda.prioridade :prioridade="$demanda->prioridade" /></td>
-                                <td data-coluna="status"><x-demanda.status :status="$demanda->status" /></td>
+                                <td data-coluna="prazo" class="text-right"><x-demanda.prazo :demanda="$demanda" formato="d/m/Y" /></td>
+                                <td data-coluna="criado_em" class="text-right font-medium tabular-nums">{{ $demanda->criado_em->format('d/m/Y') }}</td>
+                                <td class="coluna-de-acoes text-right">
+                                    <button type="button" class="ds-botao-icone size-6" popovertarget="menu-demanda-{{ $demanda->id }}" aria-label="Ações da demanda #{{ $demanda->id }}">
+                                        <x-icone nome="mais-opcoes" traco="2" class="size-4" />
+                                    </button>
+                                    <div popover id="menu-demanda-{{ $demanda->id }}" class="ds ds-menu text-left" data-menu-flutuante>
+                                        <button type="button" class="ds-item-menu" data-abrir-modal="{{ route('demandas.show', $demanda) }}">
+                                            <x-icone nome="olho" traco="2" class="size-4 text-ink-subtle" />Ver detalhes
+                                        </button>
+                                        @can('update', $demanda)
+                                            <button type="button" class="ds-item-menu" data-abrir-modal="{{ route('demandas.edit', $demanda) }}">
+                                                <x-icone nome="editar" traco="2" class="size-4 text-ink-subtle" />Editar
+                                            </button>
+                                        @endcan
+                                        @can('delete', $demanda)
+                                            <button type="button" class="ds-item-menu ds-item-menu-perigo"
+                                                    data-acao-remota data-metodo="DELETE" data-url="{{ route('demandas.destroy', $demanda) }}"
+                                                    data-confirmacao="Excluir a demanda &quot;{{ $demanda->titulo }}&quot;? O histórico de movimentações também será removido."
+                                                    data-rotulo-confirmacao="Excluir definitivamente">
+                                                <x-icone nome="lixeira" traco="2" class="size-4" />Excluir
+                                            </button>
+                                        @endcan
+                                    </div>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="9" class="py-10 text-center text-ink-subtle">Nenhuma demanda encontrada.</td>
+                                <td colspan="13" class="h-32 text-center text-ink-subtle">Nenhuma demanda encontrada.</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
 
-            {{ $demandas->links('demandas.partes.paginacao') }}
+            <div class="border-t border-line px-3 py-2">{{ $demandas->links() }}</div>
         </div>
     </div>
 @endsection

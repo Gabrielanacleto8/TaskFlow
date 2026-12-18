@@ -52,22 +52,22 @@
     <div class="flex flex-wrap items-center gap-2">
         <div class="relative min-w-0 flex-1 basis-64">
             <label for="filtro-busca" class="sr-only">Pesquisar</label>
-            <x-icone nome="pesquisar" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+            <x-icone nome="pesquisar" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" />
             <input id="filtro-busca" type="search" name="busca" value="{{ $filtros['busca'] ?? '' }}" maxlength="100"
                    placeholder="Pesquisar por título ou descrição" class="campo-formulario pl-9">
         </div>
 
-        <fieldset class="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
+        <fieldset class="inline-flex rounded-lg border border-line-strong bg-subtle p-0.5">
             <legend class="sr-only">Situação</legend>
             @foreach ($opcoesDeConclusao as $valor => $rotulo)
-                <label class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-slate-600 transition-colors hover:text-slate-900 has-checked:bg-white has-checked:font-medium has-checked:text-slate-900 has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-slate-700">
+                <label class="cursor-pointer rounded-md px-3 py-1.5 text-sm text-ink-muted transition-colors hover:text-ink has-checked:bg-surface has-checked:font-medium has-checked:text-ink has-checked:shadow-xs has-focus-visible:outline-2 has-focus-visible:outline-accent">
                     <input type="radio" name="conclusao" value="{{ $valor }}" class="sr-only" @checked($conclusaoAtual === $valor) data-enviar-ao-alterar>
                     {{ $rotulo }}
                 </label>
             @endforeach
         </fieldset>
 
-        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.75 text-sm text-slate-700 transition-colors hover:bg-slate-50 has-checked:border-red-300 has-checked:bg-red-50 has-checked:text-red-800 has-focus-visible:outline-2 has-focus-visible:outline-slate-700">
+        <label class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong bg-surface px-3 py-1.75 text-sm text-ink-muted transition-colors hover:bg-canvas has-checked:border-red-300 has-checked:bg-danger-subtle has-checked:text-red-800 has-focus-visible:outline-2 has-focus-visible:outline-accent">
             @foreach ($outrasSituacoesDoPrazo as $situacao)
                 <input type="hidden" name="situacao_prazo[]" value="{{ $situacao }}">
             @endforeach
@@ -78,17 +78,17 @@
         <button type="button" class="botao botao-secundario" data-alternar-painel-filtros aria-controls="painel-filtros" aria-expanded="false">
             <x-icone nome="filtro" class="size-4" />Filtros
             @if ($filtrosDoPainelAtivos > 0)
-                <span class="grid min-w-5 place-items-center rounded-full bg-slate-800 px-1.5 text-xs font-medium text-white tabular-nums">{{ $filtrosDoPainelAtivos }}</span>
+                <span class="grid min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs font-medium text-on-primary tabular-nums">{{ $filtrosDoPainelAtivos }}</span>
             @endif
         </button>
     </div>
 
-    <div id="painel-filtros" hidden class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+    <div id="painel-filtros" hidden class="rounded-xl border border-line bg-canvas p-4">
         <div class="grid gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($listas as $chave => $lista)
                 <div>
                     <label for="filtro-{{ $chave }}" class="rotulo-formulario">{{ $lista['rotulo'] }}</label>
-                    <select id="filtro-{{ $chave }}" name="{{ $chave }}" class="campo-formulario bg-white">
+                    <select id="filtro-{{ $chave }}" name="{{ $chave }}" class="campo-formulario bg-surface">
                         <option value="">{{ $lista['todos'] }}</option>
                         @if ($varios = $opcaoDeVarios($chave, $lista['plural']))
                             <option value="{{ $varios['valor'] }}" selected>{{ $varios['rotulo'] }}</option>
@@ -105,24 +105,24 @@
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label for="filtro-data-inicial" class="sr-only">De</label>
-                        <input id="filtro-data-inicial" type="date" name="data_inicial" value="{{ $filtros['data_inicial'] ?? '' }}" class="campo-formulario min-w-0 bg-white" title="De">
+                        <input id="filtro-data-inicial" type="date" name="data_inicial" value="{{ $filtros['data_inicial'] ?? '' }}" class="campo-formulario min-w-0 bg-surface" title="De">
                     </div>
                     <div>
                         <label for="filtro-data-final" class="sr-only">Até</label>
-                        <input id="filtro-data-final" type="date" name="data_final" value="{{ $filtros['data_final'] ?? '' }}" class="campo-formulario min-w-0 bg-white" title="Até">
+                        <input id="filtro-data-final" type="date" name="data_final" value="{{ $filtros['data_final'] ?? '' }}" class="campo-formulario min-w-0 bg-surface" title="Até">
                     </div>
                 </div>
             </fieldset>
         </div>
 
-        <div class="mt-4 flex items-center justify-end gap-2 border-t border-slate-200 pt-3">
+        <div class="mt-4 flex items-center justify-end gap-2 border-t border-line pt-3">
             <button type="button" class="botao botao-secundario" data-alternar-painel-filtros aria-controls="painel-filtros">Fechar</button>
             <button type="submit" class="botao botao-primario">Aplicar filtros</button>
         </div>
     </div>
 
     @if ($errors->any())
-        <p class="text-sm text-red-700" role="alert">Filtro inválido: {{ $errors->first() }}</p>
+        <p class="text-sm text-danger" role="alert">Filtro inválido: {{ $errors->first() }}</p>
     @endif
 
     @include('componentes.resumo-dos-filtros', ['acao' => $acao])

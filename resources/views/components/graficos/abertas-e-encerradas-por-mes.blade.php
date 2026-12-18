@@ -25,13 +25,13 @@
     $itensDaDica = fn ($mes) => [
         ['valor' => (string) $mes['abertas'], 'rotulo' => 'Abertas', 'cor' => 'bg-serie-abertas'],
         ['valor' => (string) $mes['encerradas'], 'rotulo' => 'Encerradas', 'cor' => 'bg-serie-encerradas'],
-        ['valor' => $textoDoPercentual($mes), 'rotulo' => 'Encerradas ÷ Abertas', 'cor' => 'bg-slate-400'],
+        ['valor' => $textoDoPercentual($mes), 'rotulo' => 'Encerradas ÷ Abertas', 'cor' => 'bg-line-strong'],
     ];
 @endphp
 
 <div class="flex gap-2">
     {{-- Eixo Y --}}
-    <div class="relative h-52 w-7 shrink-0 text-right text-[11px] text-slate-500 tabular-nums" aria-hidden="true">
+    <div class="relative h-52 w-7 shrink-0 text-right text-[11px] text-ink-subtle tabular-nums" aria-hidden="true">
         @foreach ($marcasDoEixo as $marca)
             <span class="absolute right-0 translate-y-1/2" style="bottom: {{ $alturaPercentual($marca) }}%">{{ $marca }}</span>
         @endforeach
@@ -42,13 +42,13 @@
              aria-label="Demandas abertas e encerradas por mês nos últimos {{ $quantidade }} meses. Os valores estão na visão em tabela.">
             {{-- Grade discreta; a linha de zero é a base das barras. --}}
             @foreach ($marcasDoEixo as $marca)
-                <div @class(['absolute inset-x-0 h-px', 'bg-slate-300' => $marca === 0, 'bg-slate-100' => $marca !== 0])
+                <div @class(['absolute inset-x-0 h-px', 'bg-line-strong' => $marca === 0, 'bg-subtle' => $marca !== 0])
                      style="bottom: {{ $alturaPercentual($marca) }}%" aria-hidden="true"></div>
             @endforeach
 
             <div class="absolute inset-0 flex">
                 @foreach ($meses as $mes)
-                    <div class="group/mes relative flex h-full flex-1 items-end justify-center gap-0.5 rounded-t-md px-[12%] hover:bg-slate-100/60 focus-visible:bg-slate-100/60 focus-visible:outline-none"
+                    <div class="group/mes relative flex h-full flex-1 items-end justify-center gap-0.5 rounded-t-md px-[12%] hover:bg-subtle/60 focus-visible:bg-subtle/60 focus-visible:outline-none"
                          tabindex="0"
                          aria-label="{{ $rotuloDoMes($mes['inicio']) }}: {{ $mes['abertas'] }} abertas, {{ $mes['encerradas'] }} encerradas, encerradas sobre abertas {{ $textoDoPercentual($mes) }}"
                          data-dica-titulo="{{ $rotuloDoMes($mes['inicio']) }}"
@@ -63,12 +63,12 @@
         </div>
 
         {{-- Eixo X (no celular, um mês sim, outro não) e a razão encerradas ÷ abertas de cada mês. --}}
-        <div class="mt-1.5 flex text-[11px] text-slate-500" aria-hidden="true">
+        <div class="mt-1.5 flex text-[11px] text-ink-subtle" aria-hidden="true">
             @foreach ($meses as $mes)
                 <span @class(['flex-1 text-center', 'max-sm:invisible' => ($quantidade - 1 - $loop->index) % 2 === 1])>{{ $rotuloDoMes($mes['inicio']) }}</span>
             @endforeach
         </div>
-        <div class="mt-0.5 flex text-[11px] font-medium text-slate-700 tabular-nums" aria-hidden="true">
+        <div class="mt-0.5 flex text-[11px] font-medium text-ink-muted tabular-nums" aria-hidden="true">
             @foreach ($meses as $mes)
                 <span @class(['flex-1 text-center', 'max-sm:invisible' => ($quantidade - 1 - $loop->index) % 2 === 1])>{{ $textoDoPercentual($mes) }}</span>
             @endforeach

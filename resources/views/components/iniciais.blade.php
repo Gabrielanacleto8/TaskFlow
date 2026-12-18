@@ -6,5 +6,5 @@
     $iniciais = mb_strtoupper(mb_substr($palavras[0] ?? '', 0, 1).(count($palavras) > 1 ? mb_substr(end($palavras), 0, 1) : ''));
 @endphp
 
-<span {{ $attributes->class('flex shrink-0 items-center justify-center rounded-full bg-slate-200 font-semibold text-slate-700') }}
+<span {{ $attributes->class('flex shrink-0 items-center justify-center rounded-full bg-subtle font-semibold text-ink-muted') }}
       title="{{ $nome }}" aria-hidden="true">{{ $iniciais }}</span>

@@ -8,7 +8,7 @@ import { enviarRequisicao } from './requisicao';
 import { navegarAposSucesso, notificar, notificarAposRecarregar } from './notificacoes';
 
 export async function executarAcaoRemota(botao) {
-    const { url, metodo, confirmacao, rotuloConfirmacao } = botao.dataset;
+    const { url, metodo, confirmacao, rotuloConfirmacao, corpo } = botao.dataset;
 
     if (confirmacao && !(await confirmar(confirmacao, rotuloConfirmacao))) {
         return;
@@ -17,7 +17,8 @@ export async function executarAcaoRemota(botao) {
     botao.disabled = true;
 
     try {
-        const resposta = await enviarRequisicao(url, { metodo });
+        const corpoParsed = corpo ? JSON.parse(corpo) : null;
+        const resposta = await enviarRequisicao(url, { metodo, corpo: corpoParsed });
 
         // No Kanban, o cartão é atualizado sem recarregar a página.
         if (quadroKanbanPresente() && resposta.cartao) {

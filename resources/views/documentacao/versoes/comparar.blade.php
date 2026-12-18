@@ -18,7 +18,7 @@
     @endphp
 
     @if (! $de || ! $para)
-        <p class="text-sm text-slate-500">É preciso ao menos duas versões (ou uma versão e o rascunho) para comparar.</p>
+        <p class="text-sm text-ink-subtle">É preciso ao menos duas versões (ou uma versão e o rascunho) para comparar.</p>
     @else
         <form method="GET" class="mb-4 flex flex-wrap items-end gap-3">
             <div>
@@ -36,14 +36,14 @@
             <noscript><button type="submit" class="botao botao-secundario">Comparar</button></noscript>
         </form>
 
-        <div class="mb-3 flex flex-wrap gap-4 text-xs text-slate-600">
+        <div class="mb-3 flex flex-wrap gap-4 text-xs text-ink-muted">
             <span class="flex items-center gap-1.5"><span class="rounded bg-emerald-100 px-1.5 text-emerald-900">texto</span> incluído em "{{ $para['rotulo'] }}"</span>
-            <span class="flex items-center gap-1.5"><span class="rounded bg-red-100 px-1.5 text-red-900 line-through">texto</span> removido de "{{ $de['rotulo'] }}"</span>
+            <span class="flex items-center gap-1.5"><span class="rounded bg-red-100 px-1.5 text-danger line-through">texto</span> removido de "{{ $de['rotulo'] }}"</span>
             <span data-resumo-diferencas></span>
         </div>
 
         @if ($de['titulo'] !== $para['titulo'])
-            <p class="mb-3 text-sm">Título: <del class="bg-red-100 text-red-900">{{ $de['titulo'] }}</del> → <ins class="bg-emerald-100 text-emerald-900 no-underline">{{ $para['titulo'] }}</ins></p>
+            <p class="mb-3 text-sm">Título: <del class="bg-red-100 text-danger">{{ $de['titulo'] }}</del> → <ins class="bg-emerald-100 text-emerald-900 no-underline">{{ $para['titulo'] }}</ins></p>
         @endif
 
         <div class="cartao-painel max-w-4xl p-6 text-sm/7 whitespace-pre-wrap" data-comparacao-versoes aria-live="polite">Calculando diferenças…</div>

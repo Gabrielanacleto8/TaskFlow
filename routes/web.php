@@ -3,7 +3,6 @@
 use App\Http\Controllers\AutenticacaoController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DemandaController;
-use App\Http\Controllers\DoisFatoresController;
 use App\Http\Controllers\Documentacao\AcaoDocumentoController;
 use App\Http\Controllers\Documentacao\AnexoDocumentoController;
 use App\Http\Controllers\Documentacao\AprovacaoController;
@@ -18,8 +17,10 @@ use App\Http\Controllers\Documentacao\VersaoDocumentoController;
 use App\Http\Controllers\Documentacao\VinculoDemandaController;
 use App\Http\Controllers\Documentacao\VisaoGeralController;
 use App\Http\Controllers\EmpresaController;
+use App\Http\Controllers\DoisFatoresController;
 use App\Http\Controllers\ImagemDemandaController;
 use App\Http\Controllers\UsuarioController;
+use App\Http\Controllers\TabelaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -64,6 +65,14 @@ Route::middleware(['auth', 'auth.session', 'usuario.ativo', 'dois.fatores'])->gr
 
     Route::get('/demandas/{demanda}/imagens/{imagem}', [ImagemDemandaController::class, 'show'])->name('demandas.imagens.show');
     Route::delete('/demandas/{demanda}/imagens/{imagem}', [ImagemDemandaController::class, 'destroy'])->name('demandas.imagens.destroy');
+
+    // Tabelas de dados: linhas paginadas (JSON) e visões salvas de cada usuário.
+    Route::prefix('tabelas/{tabela}')->name('tabelas.')->middleware('cache.headers:no_store;private')->group(function () {
+        Route::get('/dados', [TabelaController::class, 'dados'])->middleware('throttle:120,1')->name('dados');
+        Route::post('/visoes', [TabelaController::class, 'salvarVisao'])->middleware('throttle:30,1')->name('visoes.store');
+        Route::put('/visoes/{visao}', [TabelaController::class, 'atualizarVisao'])->middleware('throttle:30,1')->name('visoes.update');
+        Route::delete('/visoes/{visao}', [TabelaController::class, 'excluirVisao'])->middleware('throttle:30,1')->name('visoes.destroy');
+    });
 
     Route::resource('empresas', EmpresaController::class)->except('show');
     Route::resource('usuarios', UsuarioController::class)->except('show');

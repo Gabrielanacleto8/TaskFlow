@@ -95,11 +95,11 @@
             <legend class="rotulo-formulario">Visibilidade *</legend>
             <div class="grid gap-2 sm:grid-cols-2">
                 @foreach (App\Enums\VisibilidadeDocumento::cases() as $opcao)
-                    <label class="flex cursor-pointer gap-2 rounded-lg border border-slate-200 p-2.5 text-sm has-checked:border-slate-900 has-checked:bg-slate-50">
+                    <label class="flex cursor-pointer gap-2 rounded-lg border border-line p-2.5 text-sm has-checked:border-primary has-checked:bg-canvas">
                         <input type="radio" name="visibilidade" value="{{ $opcao->value }}" class="mt-0.5" @checked($visibilidadeAtual === $opcao->value)>
                         <span>
                             <span class="flex items-center gap-1.5 font-medium"><x-icone :nome="$opcao->icone()" class="size-4" />{{ $opcao->rotulo() }}</span>
-                            <span class="block text-xs text-slate-500">{{ $opcao->descricao() }}</span>
+                            <span class="block text-xs text-ink-subtle">{{ $opcao->descricao() }}</span>
                         </span>
                     </label>
                 @endforeach
@@ -107,9 +107,9 @@
             <x-erro-campo campo="visibilidade" />
         </fieldset>
 
-        <details class="rounded-lg border border-slate-200" @if ($visibilidadeAtual === 'usuarios' || $errors->has('usuarios_compartilhados')) open @endif>
+        <details class="rounded-lg border border-line" @if ($visibilidadeAtual === 'usuarios' || $errors->has('usuarios_compartilhados')) open @endif>
             <summary class="cursor-pointer px-3 py-2 text-sm font-medium">Usuários com acesso (visibilidade "Usuários específicos")</summary>
-            <div class="max-h-48 space-y-1 overflow-y-auto border-t border-slate-200 p-3">
+            <div class="max-h-48 space-y-1 overflow-y-auto border-t border-line p-3">
                 @foreach ($usuarios as $usuario)
                     <label class="flex items-center gap-2 text-sm">
                         <input type="checkbox" name="usuarios_compartilhados[]" value="{{ $usuario->id }}" class="caixa-selecao"

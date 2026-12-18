@@ -25,13 +25,13 @@
     @endphp
 
     <section class="mt-6" aria-labelledby="titulo-periodo-recente">
-        <h2 id="titulo-periodo-recente" class="mb-2 text-xs font-medium text-slate-500">Situação atual · Últimos {{ $periodo['dias'] }} dias</h2>
+        <h2 id="titulo-periodo-recente" class="mb-2 text-xs font-medium text-ink-subtle">Situação atual · Últimos {{ $periodo['dias'] }} dias</h2>
         <dl class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             @foreach ($indicadoresRecentes as [$rotulo, $valor, $legenda])
                 <div class="cartao-painel px-4 py-3">
-                    <dt class="text-xs text-slate-500">{{ $rotulo }}</dt>
+                    <dt class="text-xs text-ink-subtle">{{ $rotulo }}</dt>
                     <dd class="mt-0.5 text-2xl font-semibold tabular-nums">{{ $valor }}</dd>
-                    <dd class="mt-0.5 text-xs text-slate-500">{{ $legenda }}</dd>
+                    <dd class="mt-0.5 text-xs text-ink-subtle">{{ $legenda }}</dd>
                 </div>
             @endforeach
         </dl>
@@ -41,16 +41,16 @@
         <x-graficos.cartao class="lg:col-span-2" titulo="Abertas x Encerradas por mês"
                            descricao="Últimos {{ $evolucaoMensal->count() }} meses, com os filtros atuais.">
             <x-slot:legenda>
-                <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
                     <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-serie-abertas" aria-hidden="true"></span>Abertas</li>
                     <li class="flex items-center gap-1.5"><span class="size-2.5 rounded-sm bg-serie-encerradas" aria-hidden="true"></span>Encerradas</li>
-                    <li class="flex items-center gap-1.5"><span class="font-medium text-slate-700">%</span>Encerradas ÷ Abertas (abaixo de cada mês)</li>
+                    <li class="flex items-center gap-1.5"><span class="font-medium text-ink-muted">%</span>Encerradas ÷ Abertas (abaixo de cada mês)</li>
                 </ul>
             </x-slot:legenda>
 
             <x-graficos.abertas-e-encerradas-por-mes :meses="$evolucaoMensal" />
 
-            <p class="mt-3 text-xs text-slate-500">
+            <p class="mt-3 text-xs text-ink-subtle">
                 Encerrada conta no mês da entrega, não no mês em que foi aberta. Acima de 100%, a equipe encerrou mais do que recebeu.
             </p>
 
@@ -88,7 +88,7 @@
                             <tbody>
                                 @foreach ($ranking['itens'] as $item)
                                     <tr>
-                                        <td>{{ $item['nome'] }}@if ($item['detalhe'] !== '') <span class="text-slate-500">· {{ $item['detalhe'] }}</span>@endif</td>
+                                        <td>{{ $item['nome'] }}@if ($item['detalhe'] !== '') <span class="text-ink-subtle">· {{ $item['detalhe'] }}</span>@endif</td>
                                         <td class="text-right tabular-nums">{{ $item['total'] }}</td>
                                         <td class="text-right tabular-nums">{{ number_format($item['percentual'], 1, ',', '.') }}%</td>
                                     </tr>
@@ -107,15 +107,15 @@
                 <h2 id="titulo-atrasadas" class="text-sm font-semibold tracking-wide text-red-800 uppercase">
                     Atrasadas · {{ $totalDeAtrasadas }} {{ $totalDeAtrasadas === 1 ? 'demanda' : 'demandas' }}
                 </h2>
-                <p class="text-sm text-slate-600">Prazo vencido e ainda não concluídas, das mais antigas para as mais recentes.</p>
+                <p class="text-sm text-ink-muted">Prazo vencido e ainda não concluídas, das mais antigas para as mais recentes.</p>
             </div>
-            <ul class="divide-y divide-slate-100 border-t border-slate-100">
+            <ul class="divide-y divide-line border-t border-line">
                 @foreach ($demandasAtrasadas as $demanda)
                     <li>
                         <button type="button" data-abrir-modal="{{ route('demandas.show', $demanda) }}"
-                                class="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-slate-50 sm:px-6">
+                                class="flex w-full cursor-pointer flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-canvas sm:px-6">
                             <span class="w-full min-w-0 truncate text-sm font-medium sm:w-auto sm:flex-1">{{ $demanda->titulo }}</span>
-                            <span class="text-xs text-slate-500">{{ $demanda->empresa->nome }} · {{ $demanda->responsavel->nome }}</span>
+                            <span class="text-xs text-ink-subtle">{{ $demanda->empresa->nome }} · {{ $demanda->responsavel->nome }}</span>
                             <x-selo-prioridade :prioridade="$demanda->prioridade" />
                             <x-prazo :demanda="$demanda" />
                         </button>
@@ -123,9 +123,9 @@
                 @endforeach
             </ul>
             @if ($totalDeAtrasadas > $demandasAtrasadas->count())
-                <p class="border-t border-slate-100 px-4 py-3 text-sm text-slate-600 sm:px-6">
+                <p class="border-t border-line px-4 py-3 text-sm text-ink-muted sm:px-6">
                     Mostrando as {{ $demandasAtrasadas->count() }} mais antigas.
-                    <a href="{{ route('demandas.index', [...$filtrosMantidos, 'situacao_prazo' => ['atrasadas']]) }}" class="text-slate-800 hover:underline">Ver todas</a>
+                    <a href="{{ route('demandas.index', [...$filtrosMantidos, 'situacao_prazo' => ['atrasadas']]) }}" class="text-ink hover:underline">Ver todas</a>
                 </p>
             @endif
         </section>

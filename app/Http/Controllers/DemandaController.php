@@ -9,10 +9,11 @@ use App\Http\Requests\DemandaRequest;
 use App\Http\Requests\FiltroDemandaRequest;
 use App\Models\Demanda;
 use App\Models\Documento;
-use App\Models\Processo;
 use App\Models\Empresa;
+use App\Models\Processo;
 use App\Models\Usuario;
 use App\Services\DemandaService;
+use App\Tabelas\TabelaDoHistorico;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -64,11 +65,11 @@ class DemandaController extends Controller
     /**
      * Histórico: demandas concluídas, das entregues mais recentemente para as mais antigas.
      */
-    public function historico(FiltroDemandaRequest $request): View
+    public function historico(Request $request): View
     {
         Gate::authorize('viewAny', Demanda::class);
 
-        return view('demandas.historico', $this->listagemPaginada($request, Demanda::query()->concluidas(), 'concluida_em'));
+        return view('demandas.historico', ['grade' => (new TabelaDoHistorico($request->user()))->definicao($request)]);
     }
 
     /**
@@ -313,6 +314,7 @@ class DemandaController extends Controller
             $consulta->orderByDesc('id');
         }
     }
+
     /**
      * Documentos e processos vinculados (só os que o usuário pode ver) e as opções para novos vínculos.
      *

@@ -18,11 +18,11 @@
 
     <label for="busca" class="sr-only">Pesquisar</label>
     <div class="relative w-full sm:max-w-md">
-        <x-icone nome="pesquisar" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400" />
+        <x-icone nome="pesquisar" class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-subtle" />
         <input id="busca" type="search" name="busca" value="{{ $busca }}" placeholder="{{ $placeholder }}" maxlength="100" class="campo-formulario pl-9">
     </div>
     <button type="submit" class="botao botao-secundario">Buscar</button>
     @if ($busca !== '')
-        <a href="{{ $urlSemBusca }}" class="self-center text-sm whitespace-nowrap text-slate-600 hover:underline">Limpar</a>
+        <a href="{{ $urlSemBusca }}" class="self-center text-sm whitespace-nowrap text-ink-muted hover:underline">Limpar</a>
     @endif
 </form>

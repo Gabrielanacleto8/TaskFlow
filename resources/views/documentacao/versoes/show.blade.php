@@ -15,7 +15,7 @@
     @if ($versao->id !== $documento->versao_publicada_id)
         <p class="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Esta é uma versão anterior. A versão atual pode ter conteúdo diferente.</p>
     @endif
-    @if ($versao->resumo)<p class="mb-6 border-l-4 border-slate-300 pl-4 text-slate-600">{{ $versao->resumo }}</p>@endif
+    @if ($versao->resumo)<p class="mb-6 border-l-4 border-line-strong pl-4 text-ink-muted">{{ $versao->resumo }}</p>@endif
     {{-- HTML higienizado no servidor quando a versão foi criada. --}}
     <article class="conteudo-documento max-w-3xl">{!! $leitura['html'] !!}</article>
 @endsection

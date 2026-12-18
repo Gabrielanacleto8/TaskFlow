@@ -33,7 +33,7 @@
                     @endif
                 </div>
                 @if ($processo->etapas->isEmpty())
-                    <p class="rounded-xl border border-dashed border-slate-300 px-6 py-8 text-center text-sm text-slate-500">Nenhuma etapa cadastrada.</p>
+                    <p class="rounded-xl border border-dashed border-line-strong px-6 py-8 text-center text-sm text-ink-subtle">Nenhuma etapa cadastrada.</p>
                 @else
                     <ol class="space-y-2" @if ($podeEditar) data-etapas-ordenaveis data-url-reordenar="{{ route('documentacao.processos.etapas.reordenar', $processo) }}" @endif>
                         @foreach ($processo->etapas as $etapa)
@@ -43,18 +43,18 @@
                                         <x-icone nome="arrastar" class="size-4" />
                                     </button>
                                 @endif
-                                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-slate-900 text-xs font-semibold text-white tabular-nums" data-numero-etapa>{{ $etapa->ordem }}</span>
+                                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-on-primary tabular-nums" data-numero-etapa>{{ $etapa->ordem }}</span>
                                 <div class="min-w-0 flex-1">
                                     <h3 class="font-medium">{{ $etapa->titulo }}</h3>
-                                    <p class="mt-0.5 text-xs text-slate-500">
+                                    <p class="mt-0.5 text-xs text-ink-subtle">
                                         {{ $etapa->responsavel?->nome ?? 'Sem responsável' }}@if ($etapa->prazo_em_dias !== null) · Prazo: {{ $etapa->prazo_em_dias }} {{ $etapa->prazo_em_dias === 1 ? 'dia' : 'dias' }}@endif
                                     </p>
-                                    @if ($etapa->descricao)<p class="mt-2 text-sm whitespace-pre-line text-slate-700">{{ $etapa->descricao }}</p>@endif
+                                    @if ($etapa->descricao)<p class="mt-2 text-sm whitespace-pre-line text-ink-muted">{{ $etapa->descricao }}</p>@endif
                                     @if ($etapa->observacoes)<p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm whitespace-pre-line text-amber-900">{{ $etapa->observacoes }}</p>@endif
                                     @if ($etapa->documentos->isNotEmpty())
                                         <ul class="mt-2 flex flex-wrap gap-2">
                                             @foreach ($etapa->documentos as $documento)
-                                                <li><a href="{{ route('documentacao.documentos.show', $documento) }}" class="selo bg-slate-100 text-slate-700 hover:bg-slate-200"><x-icone nome="documento" class="size-3" />{{ $documento->titulo }}</a></li>
+                                                <li><a href="{{ route('documentacao.documentos.show', $documento) }}" class="selo bg-subtle text-ink-muted hover:bg-subtle"><x-icone nome="documento" class="size-3" />{{ $documento->titulo }}</a></li>
                                             @endforeach
                                         </ul>
                                     @endif
@@ -62,7 +62,7 @@
                                 @if ($podeEditar)
                                     <div class="flex shrink-0 gap-0.5 self-start">
                                         <button type="button" class="botao-icone" title="Editar etapa" aria-label="Editar etapa {{ $etapa->ordem }}" data-abrir-modal="{{ route('documentacao.processos.etapas.edit', [$processo, $etapa]) }}"><x-icone nome="editar" class="size-4" /></button>
-                                        <button type="button" class="botao-icone hover:text-red-700" title="Excluir etapa" aria-label="Excluir etapa {{ $etapa->ordem }}"
+                                        <button type="button" class="botao-icone hover:text-danger" title="Excluir etapa" aria-label="Excluir etapa {{ $etapa->ordem }}"
                                                 data-acao-remota data-metodo="DELETE" data-url="{{ route('documentacao.processos.etapas.destroy', [$processo, $etapa]) }}"
                                                 data-confirmacao="Excluir a etapa &quot;{{ $etapa->titulo }}&quot;?"><x-icone nome="lixeira" class="size-4" /></button>
                                     </div>
@@ -77,7 +77,7 @@
                 @if ($processo->{$campo})
                     <section>
                         <h2 class="mb-1 text-sm font-semibold">{{ $rotulo }}</h2>
-                        <p class="text-sm whitespace-pre-line text-slate-700">{{ $processo->{$campo} }}</p>
+                        <p class="text-sm whitespace-pre-line text-ink-muted">{{ $processo->{$campo} }}</p>
                     </section>
                 @endif
             @endforeach
@@ -87,9 +87,9 @@
             <section class="cartao-painel p-4 text-sm">
                 <p class="mb-3"><span class="selo {{ $processo->status->classesVisuais() }}">{{ $processo->status->rotulo() }}</span></p>
                 <dl class="space-y-2">
-                    <div><dt class="text-xs text-slate-500">Participantes</dt><dd>{{ $processo->participantes->pluck('nome')->implode(', ') ?: '—' }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Criado em</dt><dd class="tabular-nums">{{ $processo->criado_em?->format('d/m/Y H:i') }}</dd></div>
-                    <div><dt class="text-xs text-slate-500">Atualizado em</dt><dd class="tabular-nums">{{ $processo->atualizado_em?->format('d/m/Y H:i') }}</dd></div>
+                    <div><dt class="text-xs text-ink-subtle">Participantes</dt><dd>{{ $processo->participantes->pluck('nome')->implode(', ') ?: '—' }}</dd></div>
+                    <div><dt class="text-xs text-ink-subtle">Criado em</dt><dd class="tabular-nums">{{ $processo->criado_em?->format('d/m/Y H:i') }}</dd></div>
+                    <div><dt class="text-xs text-ink-subtle">Atualizado em</dt><dd class="tabular-nums">{{ $processo->atualizado_em?->format('d/m/Y H:i') }}</dd></div>
                 </dl>
             </section>
             <section class="cartao-painel p-4 text-sm">
@@ -98,7 +98,7 @@
                     @forelse ($processo->documentos as $documento)
                         <li><a href="{{ route('documentacao.documentos.show', $documento) }}" class="hover:underline">{{ $documento->titulo }}</a></li>
                     @empty
-                        <li class="text-slate-500">Nenhum.</li>
+                        <li class="text-ink-subtle">Nenhum.</li>
                     @endforelse
                 </ul>
                 <h2 class="mt-4 mb-2 font-semibold">Fluxogramas</h2>
@@ -106,15 +106,15 @@
                     @forelse ($processo->fluxogramas as $fluxograma)
                         <li><a href="{{ route('documentacao.fluxogramas.show', $fluxograma) }}" class="hover:underline">{{ $fluxograma->nome }}</a></li>
                     @empty
-                        <li class="text-slate-500">Nenhum.</li>
+                        <li class="text-ink-subtle">Nenhum.</li>
                     @endforelse
                 </ul>
                 <h2 class="mt-4 mb-2 font-semibold">Demandas relacionadas</h2>
                 <ul class="space-y-1">
                     @forelse ($processo->demandas as $demanda)
-                        <li><a href="{{ route('demandas.show', $demanda) }}" class="hover:underline"><span class="text-slate-500">#{{ $demanda->id }}</span> {{ $demanda->titulo }}</a></li>
+                        <li><a href="{{ route('demandas.show', $demanda) }}" class="hover:underline"><span class="text-ink-subtle">#{{ $demanda->id }}</span> {{ $demanda->titulo }}</a></li>
                     @empty
-                        <li class="text-slate-500">Nenhuma.</li>
+                        <li class="text-ink-subtle">Nenhuma.</li>
                     @endforelse
                 </ul>
             </section>

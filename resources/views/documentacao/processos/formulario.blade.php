@@ -75,7 +75,7 @@
         <div class="grid gap-4 md:grid-cols-2">
             <fieldset>
                 <legend class="rotulo-formulario">Participantes</legend>
-                <div class="max-h-56 space-y-1 overflow-y-auto rounded-lg border border-slate-200 p-2">
+                <div class="max-h-56 space-y-1 overflow-y-auto rounded-lg border border-line p-2">
                     @foreach ($usuarios as $usuario)
                         <label class="flex items-center gap-2 text-sm">
                             <input type="checkbox" name="participantes[]" value="{{ $usuario->id }}" class="caixa-selecao" @checked(in_array($usuario->id, $participantes, true))>
@@ -88,7 +88,7 @@
             @include('documentacao.partes.seletor-documentos', ['nome' => 'documentos', 'selecionados' => $documentosSelecionados])
         </div>
 
-        <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
+        <div class="flex justify-end gap-2 border-t border-line pt-4">
             <button type="submit" class="botao botao-primario">Salvar processo</button>
         </div>
     </form>

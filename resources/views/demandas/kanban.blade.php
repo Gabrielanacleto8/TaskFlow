@@ -22,24 +22,24 @@
             @foreach ($statusExibidos as $status)
                 @php $demandasDaColuna = $demandasPorStatus->get($status->value, collect()); @endphp
 
-                <li class="flex min-w-0 flex-col rounded-xl border border-slate-200 bg-slate-50 sm:w-72 sm:shrink-0" data-coluna-kanban>
-                    <h2 class="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-slate-800">
+                <li class="flex min-w-0 flex-col rounded-xl border border-line bg-canvas sm:w-72 sm:shrink-0" data-coluna-kanban>
+                    <h2 class="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold text-ink">
                         <span class="size-2 rounded-full {{ $status->corDoMarcador() }}" aria-hidden="true"></span>
                         <span class="truncate">{{ $status->rotulo() }}</span>
-                        <span class="ml-auto rounded-full bg-white px-2 py-0.5 text-xs font-medium text-slate-600 tabular-nums" data-contador-coluna>{{ $demandasDaColuna->count() }}</span>
+                        <span class="ml-auto rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted tabular-nums" data-contador-coluna>{{ $demandasDaColuna->count() }}</span>
                     </h2>
                     <ul class="min-h-16 space-y-2 px-2 pb-2" data-lista-kanban data-status="{{ $status->value }}" aria-label="Demandas em {{ $status->rotulo() }}">
                         @foreach ($demandasDaColuna as $demanda)
                             @include('demandas.partes.cartao')
                         @endforeach
                     </ul>
-                    <p @class(['px-3 pb-3 text-xs text-slate-500', 'hidden' => $demandasDaColuna->isNotEmpty()]) data-coluna-vazia>Nenhuma demanda.</p>
+                    <p @class(['px-3 pb-3 text-xs text-ink-subtle', 'hidden' => $demandasDaColuna->isNotEmpty()]) data-coluna-vazia>Nenhuma demanda.</p>
 
                     @if ($status->estaConcluida() && $demandasDaColuna->count() >= config('taskflow.limite_concluidas_kanban'))
-                        <p class="px-3 pb-1 text-xs text-slate-500">Mostrando as {{ config('taskflow.limite_concluidas_kanban') }} mais recentes.</p>
+                        <p class="px-3 pb-1 text-xs text-ink-subtle">Mostrando as {{ config('taskflow.limite_concluidas_kanban') }} mais recentes.</p>
                     @endif
                     @if ($status->estaConcluida())
-                        <a href="{{ route('demandas.historico', Illuminate\Support\Arr::except($filtros, ['status', 'conclusao', 'situacao_prazo'])) }}" class="px-3 pb-3 text-xs text-slate-600 hover:underline">
+                        <a href="{{ route('demandas.historico', Illuminate\Support\Arr::except($filtros, ['status', 'conclusao', 'situacao_prazo'])) }}" class="px-3 pb-3 text-xs text-ink-muted hover:underline">
                             Ver todas no Histórico
                         </a>
                     @endif

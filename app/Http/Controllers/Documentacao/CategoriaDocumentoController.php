@@ -6,6 +6,7 @@ use App\Exceptions\RegraDeNegocioException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Documentacao\CategoriaDocumentoRequest;
 use App\Models\CategoriaDocumento;
+use App\Tabelas\TabelaDeCategorias;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -18,17 +19,7 @@ class CategoriaDocumentoController extends Controller
     {
         Gate::authorize('viewAny', CategoriaDocumento::class);
 
-        $busca = trim((string) $request->query('busca'));
-
-        return view('documentacao.categorias.index', [
-            'categorias' => CategoriaDocumento::query()
-                ->withCount('documentos')
-                ->when($busca !== '', fn ($consulta) => $consulta->where('nome', 'like', '%'.addcslashes($busca, '\\%_').'%'))
-                ->orderBy('nome')
-                ->paginate($this->itensPorPagina())
-                ->withQueryString(),
-            'busca' => $busca,
-        ]);
+        return view('documentacao.categorias.index', ['grade' => (new TabelaDeCategorias($request->user()))->definicao($request)]);
     }
 
     public function create(): View

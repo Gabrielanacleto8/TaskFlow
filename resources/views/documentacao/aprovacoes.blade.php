@@ -18,20 +18,20 @@
     <div class="grid gap-6 xl:grid-cols-3">
         @foreach ($grupos as [$titulo, $documentos, $vazio])
             <section class="cartao-painel">
-                <h2 class="border-b border-slate-200 px-4 py-3 text-sm font-semibold">{{ $titulo }} <span class="font-normal text-slate-500">({{ $documentos->count() }})</span></h2>
-                <ul class="divide-y divide-slate-200">
+                <h2 class="border-b border-line px-4 py-3 text-sm font-semibold">{{ $titulo }} <span class="font-normal text-ink-subtle">({{ $documentos->count() }})</span></h2>
+                <ul class="divide-y divide-line">
                     @forelse ($documentos as $documento)
                         <li>
-                            <a href="{{ route('documentacao.documentos.show', $documento) }}" class="block px-4 py-3 hover:bg-slate-50">
+                            <a href="{{ route('documentacao.documentos.show', $documento) }}" class="block px-4 py-3 hover:bg-canvas">
                                 <span class="flex items-center justify-between gap-2">
                                     <span class="truncate font-medium">{{ $documento->titulo }}</span>
                                     <x-documentacao.selo-status :status="$documento->status" />
                                 </span>
-                                <span class="block text-xs text-slate-500">Autor: {{ $documento->autor->nome }} · desde {{ $documento->atualizado_em?->format('d/m/Y') }}</span>
+                                <span class="block text-xs text-ink-subtle">Autor: {{ $documento->autor->nome }} · desde {{ $documento->atualizado_em?->format('d/m/Y') }}</span>
                             </a>
                         </li>
                     @empty
-                        <li class="px-4 py-8 text-center text-sm text-slate-500">{{ $vazio }}</li>
+                        <li class="px-4 py-8 text-center text-sm text-ink-subtle">{{ $vazio }}</li>
                     @endforelse
                 </ul>
             </section>
