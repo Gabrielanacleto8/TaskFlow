@@ -39,7 +39,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // "auth.session" encerra a sessão quando a senha do usuário muda (inclusive "manter conectado").
-Route::middleware(['auth', 'auth.session', 'usuario.ativo', 'dois.fatores'])->group(function () {
+Route::middleware(['auth', 'auth.session', 'usuario.ativo', 'dois.fatores', 'throttle:autenticado'])->group(function () {
     Route::post('/logout', [AutenticacaoController::class, 'sair'])->name('logout');
 
     // Segurança da conta: autenticação em dois fatores.

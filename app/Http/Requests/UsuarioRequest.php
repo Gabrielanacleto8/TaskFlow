@@ -11,9 +11,14 @@ use Illuminate\Validation\Validator;
 
 class UsuarioRequest extends FormRequest
 {
+    /**
+     * Autoriza antes de validar: sem isso, as regras "unique" revelariam e-mails cadastrados a quem não é administrador.
+     */
     public function authorize(): bool
     {
-        return true;
+        $usuario = $this->route('usuario');
+
+        return $this->user()?->can($usuario instanceof Usuario ? 'update' : 'create', $usuario instanceof Usuario ? $usuario : Usuario::class) ?? false;
     }
 
     protected function prepareForValidation(): void

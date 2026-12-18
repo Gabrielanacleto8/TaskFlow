@@ -33,7 +33,8 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Arquivos privados só saem por controllers autorizados; a rota pública /storage/{path} fica desligada.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],

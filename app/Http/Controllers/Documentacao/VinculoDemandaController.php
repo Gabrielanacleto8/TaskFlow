@@ -50,6 +50,7 @@ class VinculoDemandaController extends Controller
     public function desvincularDocumentoDaDemanda(Request $request, Demanda $demanda, Documento $documento): JsonResponse|RedirectResponse
     {
         Gate::authorize('update', $demanda);
+        Gate::authorize('view', $documento);
 
         $demanda->documentos()->detach($documento->id);
 
@@ -59,6 +60,7 @@ class VinculoDemandaController extends Controller
     public function desvincularProcessoDaDemanda(Request $request, Demanda $demanda, Processo $processo): JsonResponse|RedirectResponse
     {
         Gate::authorize('update', $demanda);
+        Gate::authorize('view', $processo);
 
         $demanda->processos()->detach($processo->id);
 
