@@ -1,0 +1,145 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualidade:
+    name: Qualidade (sintaxe, formato e tipos)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Nenhum arquivo .env versionado
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
+            echo "::error::Arquivos .env não podem ser versionados (somente .env.example)."
+            exit 1
+          fi
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Instalar dependências do Composer
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Sintaxe do PHP
+        run: |
+          status=0
+          while IFS= read -r arquivo; do
+            php -l "$arquivo" > /dev/null || status=1
+          done < <(git ls-files '*.php')
+          exit $status
+
+      - name: Formatação (Pint) dos arquivos PHP alterados no PR
+        if: github.event_name == 'pull_request'
+        run: |
+          mapfile -t arquivos < <(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.php')
+          if [ "${#arquivos[@]}" -eq 0 ]; then
+            echo "Nenhum arquivo PHP alterado."
+          else
+            vendor/bin/pint --test "${arquivos[@]}"
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependências do npm
+        run: npm ci
+
+      - name: Verificação de tipos (TypeScript)
+        run: npm run typecheck
+
+  testes:
+    name: Testes (PHPUnit)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          # Banco descartável, existente só durante a execução do workflow.
+          MYSQL_ROOT_PASSWORD: senha-descartavel-ci
+          MYSQL_DATABASE: taskflow_testes
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -psenha-descartavel-ci --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USERNAME: root
+      DB_PASSWORD: senha-descartavel-ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Instalar dependências do Composer
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Preparar ambiente
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Executar testes
+        run: php artisan test
+
+  build:
+    name: Build dos assets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+  dependencias:
+    name: Dependências vulneráveis (informativo)
+    runs-on: ubuntu-latest
+    # Não bloqueia o PR: as advisories mudam com o tempo e nem sempre dependem da alteração proposta.
+    # O resultado fica visível na execução; o Dependabot abre PRs de atualização.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: composer audit
+        run: composer audit --locked
+
+      - name: npm audit
+        run: npm audit --omit=dev

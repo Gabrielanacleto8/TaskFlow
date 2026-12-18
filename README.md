@@ -13,6 +13,7 @@ remapeamento da paleta em `resources/css/tema-escuro.css`).
 - PHP 8.3+ (testado com 8.4) · Laravel 13
 - MySQL 8.4 (via Docker Compose)
 - Blade, Tailwind CSS 4, JavaScript (módulos ES) e SortableJS
+- React 19 + TypeScript e Radix UI para as tabelas de dados (`resources/js/grade`), com Vite
 - PHPUnit 12
 
 ## Instalação
@@ -76,7 +77,15 @@ Os testes usam o banco `taskflow_testes` (criado automaticamente pelo container 
 
 ```bash
 php artisan test
+vendor/bin/pint --dirty    # formatação dos arquivos PHP alterados
+npm run typecheck          # TypeScript
 ```
+
+## Contribuindo
+
+Contribuições são bem-vindas! Leia o [guia de contribuição](CONTRIBUTING.md) (fork, branches, commits e Pull Requests) e o
+[Código de Conduta](CODE_OF_CONDUCT.md). Vulnerabilidades devem ser relatadas conforme o [SECURITY.md](SECURITY.md).
+O histórico de mudanças está no [CHANGELOG](CHANGELOG.md).
 
 ## Funcionalidades
 
