@@ -45,10 +45,12 @@
         </div>
 
         <div role="tabpanel" id="painel-detalhes" aria-labelledby="aba-detalhes" class="pt-5">
-            <section aria-labelledby="titulo-descricao">
-                <h3 id="titulo-descricao" class="mb-2 text-overline text-ink-subtle uppercase">Descrição</h3>
+            <section aria-labelledby="titulo-descricao" class="rounded-card border border-line bg-subtle/60 px-4 py-3.5">
+                <h3 id="titulo-descricao" class="mb-2 flex items-center gap-1.5 text-overline text-ink-muted uppercase">
+                    <x-icone nome="documento" traco="2" class="size-3.5" />Descrição
+                </h3>
                 @if ($demanda->descricao)
-                    <p class="text-body whitespace-pre-line text-ink-muted">{{ $demanda->descricao }}</p>
+                    <p class="text-[0.9375rem] leading-6 whitespace-pre-line text-ink">{{ $demanda->descricao }}</p>
                 @else
                     <p class="text-body text-ink-subtle">Sem descrição.</p>
                 @endif
