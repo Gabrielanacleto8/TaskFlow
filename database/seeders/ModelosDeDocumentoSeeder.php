@@ -81,8 +81,8 @@ class ModelosDeDocumentoSeeder extends Seeder
                 <h2>Endpoints</h2><h3>GET /recurso</h3><p>Descrição.</p>
                 <table><tbody><tr><th><p>Parâmetro</p></th><th><p>Tipo</p></th><th><p>Obrigatório</p></th><th><p>Descrição</p></th></tr><tr><td><p></p></td><td><p></p></td><td><p></p></td><td><p></p></td></tr></tbody></table>
                 <p>Exemplo de resposta:</p><pre><code>{
-  "id": 1
-}</code></pre>
+                  "id": 1
+                }</code></pre>
                 <h2>Erros</h2><table><tbody><tr><th><p>Código HTTP</p></th><th><p>Significado</p></th></tr><tr><td><p>422</p></td><td><p>Dados inválidos</p></td></tr></tbody></table>
                 <h2>Limites de uso</h2><p></p>
                 HTML],
