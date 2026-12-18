@@ -5,8 +5,6 @@
 Ferramenta simples para acompanhar demandas de desenvolvimento por **empresa**, **responsável** e **status**,
 com dashboard, quadro Kanban (arrastar e soltar), tabela com filtros e histórico de movimentações.
 
-A identidade visual segue a do projeto **Clinic** (marca em grafite, painéis arredondados, modo escuro por
-remapeamento da paleta em `resources/css/tema-escuro.css`).
 
 ## Tecnologias
 
