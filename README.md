@@ -1,5 +1,7 @@
 # TaskFlow — Gerenciador de demandas de desenvolvimento
 
+> **Projeto 100% open source.** Código-fonte disponível publicamente. Fique à vontade para usar, modificar e contribuir.
+
 Ferramenta simples para acompanhar demandas de desenvolvimento por **empresa**, **responsável** e **status**,
 com dashboard, quadro Kanban (arrastar e soltar), tabela com filtros e histórico de movimentações.
 
