@@ -1,5 +1,7 @@
 import { selecionarAba, tratarTeclaNasAbas } from './modulos/abas';
 import { executarAcaoRemota } from './modulos/acoes';
+import { inicializarBuscaGlobal } from './modulos/busca-global';
+import { tratarCliqueNoCofre } from './modulos/cofre';
 import { inicializarSeletoresDeColunas } from './modulos/colunas';
 import { inicializarFiltrosDaTabela } from './modulos/filtros-tabela';
 import { inicializarFormularios } from './modulos/formularios';
@@ -13,9 +15,9 @@ import {
     inicializarRecolhimentoDoMenu,
 } from './modulos/interface';
 import { inicializarKanban } from './modulos/kanban';
+import { inicializarMenus } from './modulos/menus';
 import { abrirModal, fecharModal, inicializarModal } from './modulos/modal';
 import { exibirNotificacoesPendentes, notificar } from './modulos/notificacoes';
-import { inicializarMenus } from './modulos/menus';
 import { inicializarSelecaoEmLote, tratarCliqueNoModoSelecao } from './modulos/selecao-em-lote';
 
 async function copiarLink(endereco) {
@@ -31,13 +33,13 @@ async function copiarLink(endereco) {
  * Telas pesadas (editor de documentos e construtor de fluxogramas) carregam seu código só quando abertas.
  */
 function inicializarTelasSobDemanda() {
-    if (document.querySelector('[data-editor-documento]')) {
-        import('./modulos/editor-documento').then((modulo) => modulo.inicializarEditorDeDocumento());
     // Tabelas de dados (React): carregadas só nas telas que as usam.
     if (document.querySelector('[data-grade-de-dados]')) {
         import('./grade/montar').then((modulo) => modulo.montarGrades());
     }
 
+    if (document.querySelector('[data-editor-documento]')) {
+        import('./modulos/editor-documento').then((modulo) => modulo.inicializarEditorDeDocumento());
     }
 
     if (document.querySelector('[data-construtor-fluxograma]')) {
@@ -73,6 +75,11 @@ function tratarClique(evento) {
         return;
     }
 
+    // Cofre de senhas: copiar, revelar e gerar (antes do clique na linha, que abre os detalhes).
+    if (tratarCliqueNoCofre(evento)) {
+        return;
+    }
+
     const aba = alvo.closest('[data-aba]');
     if (aba) {
         selecionarAba(aba);
@@ -80,6 +87,10 @@ function tratarClique(evento) {
     }
 
     const elementoQueAbreModal = alvo.closest('[data-abrir-modal]');
+    // Botões de menu (popover) dentro de uma linha clicável não abrem os detalhes da linha.
+    if (elementoQueAbreModal?.matches('tr') && alvo.closest('[popover], [popovertarget]')) {
+        return;
+    }
     if (elementoQueAbreModal) {
         evento.preventDefault();
         abrirModal(elementoQueAbreModal.dataset.abrirModal, elementoQueAbreModal);
@@ -87,10 +98,6 @@ function tratarClique(evento) {
     }
 
     if (alvo.closest('[data-fechar-modal]')) {
-    // Botões de menu (popover) dentro de uma linha clicável não abrem os detalhes da linha.
-    if (elementoQueAbreModal?.matches('tr') && alvo.closest('[popover], [popovertarget]')) {
-        return;
-    }
         // Fora de um modal (página aberta diretamente), "Cancelar" volta à página anterior.
         if (alvo.closest('[data-modal]')) {
             fecharModal();
@@ -147,6 +154,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     inicializarModal();
+    inicializarMenus();
+    inicializarBuscaGlobal();
     inicializarFormularios();
     inicializarKanban();
     inicializarGraficos();
@@ -154,8 +163,6 @@ document.addEventListener('DOMContentLoaded', () => {
     inicializarFiltrosDaTabela();
     inicializarSelecaoEmLote();
     inicializarSeletoresDeColunas();
-    inicializarMenus();
-    inicializarBuscaGlobal();
     inicializarRecolhimentoDoMenu();
     exibirNotificacoesPendentes();
     inicializarTelasSobDemanda();

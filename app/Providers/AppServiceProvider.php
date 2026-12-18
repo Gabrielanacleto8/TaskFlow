@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\Demanda;
 use App\Models\Usuario;
+use App\Services\Cofre\CriptografiaDoCofre;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Support\Facades\Route;
@@ -17,7 +18,8 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        // Um único Encrypter do cofre por requisição (a chave é lida e validada uma vez).
+        $this->app->singleton(CriptografiaDoCofre::class);
     }
 
     public function boot(): void

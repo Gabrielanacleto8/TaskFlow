@@ -129,6 +129,22 @@ return [
         'proxies_confiaveis' => env('TRUSTED_PROXIES'),
     ],
 
+    // Cofre de senhas: credenciais (logins, senhas, chaves de API) guardadas criptografadas.
+    'cofre' => [
+        // Chave própria do cofre, separada da APP_KEY (gere com "php artisan cofre:gerar-chave").
+        // Perder esta chave significa perder todos os segredos guardados: mantenha uma cópia segura.
+        'chave' => env('COFRE_CHAVE'),
+
+        // Chaves antigas, separadas por vírgula: ainda decifram os dados até "php artisan cofre:trocar-chave".
+        'chaves_anteriores' => array_values(array_filter(explode(',', (string) env('COFRE_CHAVES_ANTERIORES', '')))),
+
+        // Por quanto tempo um segredo revelado fica visível na tela.
+        'segundos_visivel' => 30,
+
+        // Registros de acesso exibidos nos detalhes de cada credencial.
+        'registros_nos_detalhes' => 50,
+    ],
+
     // Dados do usuário administrador inicial, criado pelo seeder.
     'administrador' => [
         'nome' => env('ADMINISTRADOR_NOME', 'Administrador'),

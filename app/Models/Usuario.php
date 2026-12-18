@@ -161,6 +161,37 @@ class Usuario extends Authenticatable
     public function possuiVinculos(): bool
     {
         return $this->demandasSobResponsabilidade()->exists()
-            || $this->movimentacoesRealizadas()->exists();
+            || $this->movimentacoesRealizadas()->exists()
+            || $this->credenciais()->exists();
+    }
+
+    /**
+     * Credenciais do cofre criadas pelo usuário (inclusive as privadas).
+     */
+    public function credenciais(): HasMany
+    {
+        return $this->hasMany(Credencial::class, 'dono_id');
+    }
+
+    /**
+     * Troca as permissões do Cofre de senhas, mantendo as da documentação.
+     * Gerenciar inclui acessar.
+     *
+     * @param  array<int, string>  $permissoes
+     */
+    public function definirPermissoesDoCofre(array $permissoes): void
+    {
+        if (in_array(PermissaoDocumentacao::GerenciarCofre->value, $permissoes, true)) {
+            $permissoes[] = PermissaoDocumentacao::AcessarCofre->value;
+        }
+
+        $doCofre = array_map(fn (PermissaoDocumentacao $permissao) => $permissao->value, PermissaoDocumentacao::doCofre());
+
+        $this->permissoes()->whereIn('permissao', $doCofre)->delete();
+        $this->permissoes()->createMany(array_map(
+            fn (string $permissao) => ['permissao' => $permissao],
+            array_values(array_intersect($doCofre, $permissoes)),
+        ));
+        $this->unsetRelation('permissoes');
     }
 }

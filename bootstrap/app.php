@@ -24,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'dois.fatores' => ExigirDoisFatores::class,
         ]);
 
+        // Segredos do cofre são gravados exatamente como digitados (espaços podem fazer parte da senha).
+        // Este middleware roda antes do roteamento, por isso a verificação é pelo caminho.
+        $middleware->trimStrings(except: [fn (Request $request) => $request->is('cofre', 'cofre/*')]);
+
         // CSP, anti-clickjacking, HSTS e demais cabeçalhos em todas as respostas.
         $middleware->append(CabecalhosDeSeguranca::class);
 
@@ -31,6 +35,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Campos secretos nunca voltam para a sessão junto com os erros de validação.
+        $exceptions->dontFlash(['senha', 'senha_confirmation', 'usuario', 'anotacoes', 'codigo']);
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

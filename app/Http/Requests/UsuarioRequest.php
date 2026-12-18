@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PermissaoDocumentacao;
 use App\Models\Usuario;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -25,6 +26,7 @@ class UsuarioRequest extends FormRequest
             'acessa_todas_as_empresas' => $this->boolean('acessa_todas_as_empresas'),
             'redefinir_dois_fatores' => $this->boolean('redefinir_dois_fatores'),
             'empresas' => array_values(array_filter((array) $this->input('empresas', []), 'filled')),
+            'cofre' => array_values(array_filter((array) $this->input('cofre', []), 'filled')),
         ]);
     }
 
@@ -43,6 +45,8 @@ class UsuarioRequest extends FormRequest
             'redefinir_dois_fatores' => ['boolean'],
             'empresas' => ['array'],
             'empresas.*' => ['integer', 'distinct', Rule::exists('empresas', 'id')],
+            'cofre' => ['array'],
+            'cofre.*' => [Rule::in(array_map(fn (PermissaoDocumentacao $permissao) => $permissao->value, PermissaoDocumentacao::doCofre()))],
         ];
     }
 
@@ -98,6 +102,16 @@ class UsuarioRequest extends FormRequest
         }
 
         return array_map('intval', $this->validated('empresas', []));
+    }
+
+    /**
+     * Permissões do Cofre de senhas marcadas no formulário.
+     *
+     * @return array<int, string>
+     */
+    public function permissoesDoCofre(): array
+    {
+        return $this->validated('cofre', []);
     }
 
     public function attributes(): array

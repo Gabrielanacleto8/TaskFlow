@@ -29,9 +29,29 @@
             ? ['rota' => 'documentacao.categorias.index', 'ativo' => 'documentacao.categorias.*', 'rotulo' => 'Categorias', 'icone' => 'etiqueta'] : null,
     ]);
 
-    $classesDoLink = fn (bool $ativo) => 'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.75 text-sm transition-colors lg:recolhido:justify-center '
-        .'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-700 '
-        .($ativo ? 'bg-slate-100 font-semibold text-slate-900' : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900');
+    $itensDoCofre = array_filter([
+        $usuarioAutenticado->can('viewAny', App\Models\Credencial::class)
+            ? ['rota' => 'cofre.index', 'ativo' => ['cofre.index', 'cofre.show', 'cofre.create', 'cofre.edit'], 'rotulo' => 'Cofre de senhas', 'icone' => 'chave'] : null,
+        $usuarioAutenticado->can('verRegistroGeral', App\Models\Credencial::class)
+            ? ['rota' => 'cofre.registros', 'ativo' => 'cofre.registros', 'rotulo' => 'Registro de acessos', 'icone' => 'historico'] : null,
+    ]);
+
+    $gruposDoMenu = array_filter([
+        'Demandas' => array_slice($itensDoMenu, 0, 3),
+        'Documentação' => $itensDaDocumentacao,
+        'Segurança' => $itensDoCofre,
+        'Cadastros' => array_slice($itensDoMenu, 3),
+    ]);
+
+    // Opções da busca da barra superior: todas as telas do menu e algumas ações.
+    $acoesDaBusca = array_filter([
+        $usuarioAutenticado->can('create', App\Models\Demanda::class)
+            ? ['rotulo' => 'Nova demanda', 'icone' => 'mais', 'atributos' => 'data-abrir-modal="'.e(route('demandas.create')).'"'] : null,
+        ['rotulo' => 'Alternar modo escuro', 'icone' => 'lua', 'atributos' => 'data-alternar-tema'],
+    ]);
+
+    $partesDoNome = preg_split('/\s+/', trim($usuarioAutenticado->nome));
+    $iniciaisDoUsuario = mb_strtoupper(mb_substr($partesDoNome[0], 0, 1).(count($partesDoNome) > 1 ? mb_substr(end($partesDoNome), 0, 1) : ''));
 @endphp
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -154,6 +174,8 @@
                         </form>
                     </div>
                 </div>
+            </div>
+        </header>
 
         <main id="conteudo" class="w-full flex-1 px-4 py-6 lg:px-8">
             <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
@@ -184,8 +206,6 @@
     <dialog class="ds m-auto w-[calc(100%-2rem)] max-w-md rounded-modal border-0 bg-surface p-0 shadow-modal backdrop:bg-overlay"
             aria-labelledby="titulo-confirmacao" aria-describedby="mensagem-confirmacao" aria-modal="true" data-dialogo-confirmacao>
         <div class="px-6 pt-5">
-            </div>
-        </header>
             <h2 id="titulo-confirmacao" class="text-body-strong">Confirmar ação</h2>
         </div>
         <p id="mensagem-confirmacao" class="px-6 pt-2 pb-5 text-body text-ink-muted" data-mensagem-confirmacao></p>

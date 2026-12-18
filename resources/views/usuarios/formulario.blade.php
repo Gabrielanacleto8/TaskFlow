@@ -81,7 +81,27 @@
             <x-erro-campo campo="empresas" />
         </fieldset>
 
-        <div class="flex justify-end gap-2 border-t border-slate-200 pt-4 sm:col-span-2">
+        {{-- Cofre de senhas. Administradores já têm as duas permissões (mas nunca veem credenciais privadas de outras pessoas). --}}
+        @php
+            $permissoesDoCofre = (array) old('cofre', $usuario->exists
+                ? $usuario->permissoes->map(fn ($registro) => $registro->permissao->value)->all()
+                : []);
+        @endphp
+        <fieldset class="space-y-2 rounded-lg border border-line p-3 sm:col-span-2">
+            <legend class="px-1 text-sm font-medium">Cofre de senhas</legend>
+            <p class="text-xs text-ink-subtle">Administradores já têm acesso. Credenciais privadas só são vistas por quem as criou.</p>
+            <label class="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="cofre[]" value="acessar_cofre" class="caixa-selecao mt-0.5" @checked(in_array('acessar_cofre', $permissoesDoCofre, true))>
+                <span>Acessar o cofre <span class="block text-xs text-ink-subtle">Guarda credenciais privadas e vê as das empresas que acessa.</span></span>
+            </label>
+            <label class="flex items-start gap-2 text-sm">
+                <input type="checkbox" name="cofre[]" value="gerenciar_cofre" class="caixa-selecao mt-0.5" @checked(in_array('gerenciar_cofre', $permissoesDoCofre, true))>
+                <span>Gerenciar credenciais das empresas <span class="block text-xs text-ink-subtle">Cria, edita e exclui as credenciais compartilhadas e vê quem acessou cada uma.</span></span>
+            </label>
+            <x-erro-campo campo="cofre" />
+        </fieldset>
+
+        <div class="flex justify-end gap-2 border-t border-line pt-4 sm:col-span-2">
             <button type="button" class="botao botao-secundario" data-fechar-modal>Cancelar</button>
             <button type="submit" class="botao botao-primario">Salvar</button>
         </div>

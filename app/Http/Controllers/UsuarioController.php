@@ -43,7 +43,9 @@ class UsuarioController extends Controller
         Gate::authorize('create', Usuario::class);
 
         DB::transaction(function () use ($request) {
-            Usuario::create($request->dadosDoUsuario())->empresas()->sync($request->empresasDoUsuario());
+            $usuario = Usuario::create($request->dadosDoUsuario());
+            $usuario->empresas()->sync($request->empresasDoUsuario());
+            $usuario->definirPermissoesDoCofre($request->permissoesDoCofre());
         });
 
         return $this->responderSucesso($request, 'Usuário cadastrado com sucesso.');
@@ -67,6 +69,7 @@ class UsuarioController extends Controller
         DB::transaction(function () use ($request, $usuario) {
             $usuario->update($request->dadosDoUsuario());
             $usuario->empresas()->sync($request->empresasDoUsuario());
+            $usuario->definirPermissoesDoCofre($request->permissoesDoCofre());
 
             // Administrador redefine os dois fatores de quem perdeu o celular e os códigos de recuperação.
             if ($request->validated('redefinir_dois_fatores') && $usuario->temDoisFatoresAtivo()) {
@@ -95,7 +98,7 @@ class UsuarioController extends Controller
 
         if ($usuario->possuiVinculos()) {
             throw new RegraDeNegocioException(
-                'Este usuário possui demandas ou movimentações vinculadas. Inative o usuário em vez de excluí-lo.'
+                'Este usuário possui demandas, movimentações ou credenciais do cofre vinculadas. Inative o usuário em vez de excluí-lo.'
             );
         }
 
