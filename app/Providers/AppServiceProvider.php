@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Models\Demanda;
 use App\Models\Usuario;
 use App\Services\Cofre\CriptografiaDoCofre;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
@@ -28,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
 
         $this->configurarSeguranca();
+        $this->configurarLimitesDeRequisicoes();
 
         // URLs em português: /demandas/criar e /demandas/{id}/editar.
         Route::resourceVerbs(['create' => 'criar', 'edit' => 'editar']);
@@ -45,6 +49,21 @@ class AppServiceProvider extends ServiceProvider
                     ->limit(500)
                     ->pluck('modulo'),
             ]);
+        });
+    }
+
+    /**
+     * Limite geral das rotas autenticadas (middleware "throttle:autenticado"): por usuário, e por IP quando não há login.
+     * Leituras são mais folgadas que gravações; rotas sensíveis têm limites próprios, mais rígidos.
+     */
+    private function configurarLimitesDeRequisicoes(): void
+    {
+        RateLimiter::for('autenticado', function (Request $requisicao) {
+            $identificador = $requisicao->user()?->getAuthIdentifier() ?? $requisicao->ip();
+
+            return $requisicao->isMethodSafe()
+                ? Limit::perMinute(600)->by('leitura:'.$identificador)
+                : Limit::perMinute(120)->by('escrita:'.$identificador);
         });
     }
 

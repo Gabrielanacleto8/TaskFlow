@@ -10,7 +10,9 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -41,6 +43,21 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Acesso negado (403): registra quem tentou o quê, sem query string nem corpo da requisição (podem conter segredos).
+        $exceptions->render(function (HttpExceptionInterface $excecao, Request $request) {
+            if ($excecao->getStatusCode() === Response::HTTP_FORBIDDEN) {
+                Log::warning('Acesso negado.', [
+                    'evento' => 'acesso_negado',
+                    'usuario_id' => $request->user()?->id,
+                    'ip' => $request->ip(),
+                    'metodo' => $request->method(),
+                    'rota' => $request->route()?->getName() ?? $request->path(),
+                ]);
+            }
+
+            return null; // segue para a resposta padrão
+        });
 
         // Regras de negócio violadas: mensagem amigável, sem registro em log (não é falha técnica).
         $exceptions->dontReport(RegraDeNegocioException::class);

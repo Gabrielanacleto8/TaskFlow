@@ -2,14 +2,20 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Empresa;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 class EmpresaRequest extends FormRequest
 {
+    /**
+     * Autoriza antes de validar (a regra "unique" revelaria nomes cadastrados a quem não pode gerenciar empresas).
+     */
     public function authorize(): bool
     {
-        return true;
+        $empresa = $this->route('empresa');
+
+        return $this->user()?->can($empresa instanceof Empresa ? 'update' : 'create', $empresa instanceof Empresa ? $empresa : Empresa::class) ?? false;
     }
 
     protected function prepareForValidation(): void

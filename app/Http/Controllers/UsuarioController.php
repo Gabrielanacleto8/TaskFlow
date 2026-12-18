@@ -44,6 +44,7 @@ class UsuarioController extends Controller
 
         DB::transaction(function () use ($request) {
             $usuario = Usuario::create($request->dadosDoUsuario());
+            Log::info('Usuário criado.', ['evento' => 'usuario_criado', 'usuario_id' => $usuario->id, 'por' => $request->user()->id, 'administrador' => (bool) $usuario->administrador, 'ip' => $request->ip()]);
             $usuario->empresas()->sync($request->empresasDoUsuario());
             $usuario->definirPermissoesDoCofre($request->permissoesDoCofre());
         });
@@ -66,6 +67,8 @@ class UsuarioController extends Controller
     {
         Gate::authorize('update', $usuario);
 
+        $antes = $this->situacaoDeAcesso($usuario);
+
         DB::transaction(function () use ($request, $usuario) {
             $usuario->update($request->dadosDoUsuario());
             $usuario->empresas()->sync($request->empresasDoUsuario());
@@ -82,6 +85,8 @@ class UsuarioController extends Controller
                 Log::warning('Autenticação em dois fatores redefinida por administrador.', ['usuario_id' => $usuario->id, 'por' => $request->user()->id]);
             }
         });
+
+        $this->registrarMudancaDeAcesso($request, $usuario, $antes);
 
         // Senha nova: derruba as sessões abertas e o "manter conectado" do usuário.
         if ($usuario->wasChanged('senha')) {
@@ -103,8 +108,50 @@ class UsuarioController extends Controller
         }
 
         $usuario->delete();
+        Log::warning('Usuário excluído.', ['evento' => 'usuario_excluido', 'usuario_id' => $usuario->id, 'por' => $request->user()->id, 'ip' => $request->ip()]);
 
         return $this->responderSucesso($request, 'Usuário excluído com sucesso.');
+    }
+
+    /**
+     * Perfil e permissões do usuário (nunca senhas ou segredos), para auditar mudanças de acesso.
+     *
+     * @return array<string, mixed>
+     */
+    private function situacaoDeAcesso(Usuario $usuario): array
+    {
+        return [
+            'administrador' => (bool) $usuario->administrador,
+            'ativo' => (bool) $usuario->ativo,
+            'acessa_todas_as_empresas' => (bool) $usuario->acessa_todas_as_empresas,
+            'email' => $usuario->email,
+            'empresas' => $usuario->empresas()->pluck('empresas.id')->sort()->values()->all(),
+            'permissoes' => $usuario->permissoes()->pluck('permissao')->sort()->values()->all(),
+        ];
+    }
+
+    private function registrarMudancaDeAcesso(Request $request, Usuario $usuario, array $antes): void
+    {
+        $depois = $this->situacaoDeAcesso($usuario->fresh() ?? $usuario);
+        $mudancas = array_keys(array_filter($depois, fn ($valor, $campo) => $valor !== $antes[$campo], ARRAY_FILTER_USE_BOTH));
+
+        if ($mudancas === []) {
+            return;
+        }
+
+        // Elevar o perfil ou trocar o e-mail (que dá acesso à conta) merece atenção maior que ajustes comuns.
+        $sensivel = (! $antes['administrador'] && $depois['administrador']) || in_array('email', $mudancas, true);
+
+        Log::log($sensivel ? 'warning' : 'info', 'Acesso de usuário alterado.', [
+            'evento' => 'acesso_alterado',
+            'usuario_id' => $usuario->id,
+            'por' => $request->user()->id,
+            'ip' => $request->ip(),
+            'campos' => $mudancas,
+            'administrador' => ['de' => $antes['administrador'], 'para' => $depois['administrador']],
+            'ativo' => ['de' => $antes['ativo'], 'para' => $depois['ativo']],
+            'permissoes' => ['de' => $antes['permissoes'], 'para' => $depois['permissoes']],
+        ]);
     }
 
     private function empresasDisponiveis()
